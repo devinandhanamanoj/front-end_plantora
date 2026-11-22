@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { 
   Drawer, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, 
   IconButton, Box, Typography, Divider, useMediaQuery, useTheme 
@@ -6,8 +6,9 @@ import {
 import { 
   Dashboard, Spa, EventNote, CalendarMonth, LocalFlorist, 
   Timeline, HealthAndSafety, Insights, Settings, MenuOpen, ChevronLeft,
-  PictureAsPdf // <-- ADDED
+  PictureAsPdf, Logout, OndemandVideo // <-- ADDED OndemandVideo
 } from '@mui/icons-material';
+import { useAuth } from '../../context/AuthContext';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: <Dashboard />, end: true },
@@ -15,10 +16,11 @@ const NAV_ITEMS = [
   { to: '/care/tasks', label: 'Care Tasks', icon: <EventNote /> },
   { to: '/care/calendar', label: 'Care Calendar', icon: <CalendarMonth /> },
   { to: '/library', label: 'Plant Library', icon: <LocalFlorist /> },
+  { to: '/videos', label: 'Video Guides', icon: <OndemandVideo /> }, // <-- ADDED VIDEO LINK
   { to: '/growth', label: 'Growth Journal', icon: <Timeline /> },
   { to: '/health', label: 'Plant Health', icon: <HealthAndSafety /> },
   { to: '/analytics', label: 'Analytics', icon: <Insights /> },
-  { to: '/reports', label: 'My Reports', icon: <PictureAsPdf /> }, // <-- ADDED
+  { to: '/reports', label: 'My Reports', icon: <PictureAsPdf /> },
   { to: '/settings', label: 'Settings', icon: <Settings /> },
 ];
 
@@ -28,10 +30,17 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const width = collapsed ? 80 : DRAWER_WIDTH;
+  
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   const content = (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      {/* Brand Header */}
       <Toolbar sx={{ justifyContent: collapsed ? 'center' : 'space-between', px: 2, minHeight: '64px !important' }}>
         {!collapsed && (
           <Typography variant="h6" fontWeight={700} color="primary.dark" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -47,7 +56,6 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
       
       <Divider />
 
-      {/* Navigation List */}
       <List sx={{ px: 1.5, py: 2, flex: 1 }}>
         {NAV_ITEMS.map((item) => (
           <ListItemButton
@@ -85,12 +93,40 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
           </ListItemButton>
         ))}
       </List>
+
+      <Divider />
+      <Box sx={{ p: 1.5 }}>
+        {!collapsed && user && (
+          <Typography variant="caption" color="text.secondary" sx={{ px: 2, display: 'block', mb: 1, noWrap: true }}>
+            Logged in as <strong>{user.name}</strong>
+          </Typography>
+        )}
+        <ListItemButton
+          onClick={handleLogout}
+          sx={{
+            borderRadius: 2,
+            justifyContent: collapsed ? 'center' : 'flex-start',
+            color: 'error.main',
+            '&:hover': { bgcolor: 'error.lighter' }
+          }}
+        >
+          <ListItemIcon sx={{ minWidth: collapsed ? 0 : 40, justifyContent: 'center', color: 'error.main' }}>
+            <Logout fontSize="small" />
+          </ListItemIcon>
+          {!collapsed && (
+            <ListItemText 
+              primary="Logout" 
+              primaryTypographyProps={{ fontSize: 14, fontWeight: 600 }} 
+            />
+          )}
+        </ListItemButton>
+      </Box>
+
     </Box>
   );
 
   return (
     <>
-      {/* Desktop Sidebar */}
       <Drawer 
         variant="permanent" 
         open 
@@ -112,7 +148,6 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose
         {content}
       </Drawer>
 
-      {/* Mobile Drawer */}
       <Drawer 
         variant="temporary" 
         open={mobileOpen} 

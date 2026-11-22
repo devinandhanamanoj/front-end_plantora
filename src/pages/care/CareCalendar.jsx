@@ -3,10 +3,10 @@ import {
   Box, Typography, Grid, Card, IconButton, Button, 
   Dialog, DialogTitle, DialogContent, DialogActions, 
   TextField, MenuItem, Divider, CircularProgress,
-  Chip, Select, Tooltip
+  Chip, Select, Tooltip, Stack, alpha
 } from '@mui/material';
 import { 
-  ChevronLeft, ChevronRight, Add, Close, EventNote, Today 
+  ChevronLeft, ChevronRight, Add, Close, EventNote, CalendarMonth
 } from '@mui/icons-material';
 import { useTasks } from '../../context/TaskContext';
 import { usePlants } from '../../context/PlantContext';
@@ -91,37 +91,107 @@ export default function CareCalendar() {
   if (loading) return <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}><CircularProgress /></Box>;
 
   return (
-    <Box data-aos="fade-up">
+    <Box data-aos="fade-up" sx={{ pb: 5 }}>
       {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
+      <Box sx={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: { xs: 'flex-start', sm: 'center' }, 
+        mb: 4, 
+        flexWrap: 'wrap', 
+        gap: 2 
+      }}>
         <Box>
-          <Typography variant="h4" fontWeight={600} color="primary.dark">Care Calendar</Typography>
-          <Typography variant="body1" color="text.secondary">Schedule and track your plant care.</Typography>
+          <Typography variant="h4" fontWeight={700} color="primary.dark" sx={{ letterSpacing: '-0.5px' }}>
+            Care Calendar
+          </Typography>
+          <Typography variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>
+            Schedule and track your plant care across the month.
+          </Typography>
         </Box>
-        <Button variant="contained" startIcon={<Add />} onClick={() => openAddModal()} sx={{ borderRadius: 2, px: 3 }}>
+        <Button 
+          variant="contained" 
+          startIcon={<Add />} 
+          onClick={() => openAddModal()} 
+          sx={{ 
+            borderRadius: 2.5, 
+            px: 3, 
+            py: 1.15, 
+            fontWeight: 600,
+            boxShadow: '0 4px 14px rgba(71, 118, 83, 0.25)'
+          }}
+        >
           Add Task
         </Button>
       </Box>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={3} alignItems="stretch">
         {/* Calendar Area */}
-        <Grid item xs={12} lg={9}>
-          <Card elevation={0} sx={{ borderRadius: 4, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
+        <Grid item xs={12} lg={8.5} sx={{ minWidth: 0 }}>
+          <Card 
+            elevation={0} 
+            sx={{ 
+              borderRadius: 4, 
+              border: '1px solid', 
+              borderColor: 'divider', 
+              bgcolor: 'background.paper',
+              overflow: 'hidden',
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column'
+            }}
+          >
             
             {/* Calendar Controls */}
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <Typography variant="h5" fontWeight={600} sx={{ minWidth: 150 }}>
+            <Box sx={{ 
+              display: 'flex', 
+              justifyContent: 'space-between', 
+              alignItems: 'center', 
+              px: { xs: 2, sm: 3 }, 
+              py: 2.25, 
+              borderBottom: '1px solid', 
+              borderColor: 'divider',
+              flexWrap: 'wrap',
+              gap: 1.5
+            }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <Typography variant="h5" fontWeight={700} sx={{ minWidth: { xs: 'auto', sm: 175 } }}>
                   {monthName} {year}
                 </Typography>
-                <Button size="small" variant="outlined" onClick={goToToday} sx={{ borderRadius: 2 }}>
+                <Button 
+                  size="small" 
+                  variant="outlined" 
+                  onClick={goToToday} 
+                  sx={{ borderRadius: 2, fontWeight: 600, px: 1.5 }}
+                >
                   Today
                 </Button>
               </Box>
-              <Box>
-                <IconButton onClick={prevMonth} sx={{ bgcolor: 'action.hover', mr: 1 }}><ChevronLeft /></IconButton>
-                <IconButton onClick={nextMonth} sx={{ bgcolor: 'action.hover' }}><ChevronRight /></IconButton>
-              </Box>
+
+              {/* Status Legend */}
+              <Stack direction="row" spacing={2} alignItems="center" sx={{ display: { xs: 'none', sm: 'flex' } }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'info.main' }} />
+                  <Typography variant="caption" color="text.secondary" fontWeight={500}>Pending</Typography>
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'error.main' }} />
+                  <Typography variant="caption" color="text.secondary" fontWeight={500}>Overdue</Typography>
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'success.main' }} />
+                  <Typography variant="caption" color="text.secondary" fontWeight={500}>Completed</Typography>
+                </Box>
+              </Stack>
+
+              <Stack direction="row" spacing={1}>
+                <IconButton onClick={prevMonth} size="small" sx={{ bgcolor: 'action.hover', borderRadius: 2 }}>
+                  <ChevronLeft />
+                </IconButton>
+                <IconButton onClick={nextMonth} size="small" sx={{ bgcolor: 'action.hover', borderRadius: 2 }}>
+                  <ChevronRight />
+                </IconButton>
+              </Stack>
             </Box>
 
             {/* Days of Week Header */}
@@ -131,11 +201,16 @@ export default function CareCalendar() {
               bgcolor: 'background.default', 
               borderBottom: '1px solid', 
               borderColor: 'divider',
-              py: 1.5
+              py: 1.25
             }}>
               {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, i) => (
                 <Box key={day} sx={{ textAlign: 'center' }}>
-                  <Typography variant="caption" fontWeight={700} color={i === 0 || i === 6 ? 'error.main' : 'text.secondary'}>
+                  <Typography 
+                    variant="caption" 
+                    fontWeight={700} 
+                    color={i === 0 || i === 6 ? 'error.main' : 'text.secondary'}
+                    sx={{ letterSpacing: 0.4 }}
+                  >
                     {day}
                   </Typography>
                 </Box>
@@ -146,11 +221,20 @@ export default function CareCalendar() {
             <Box sx={{ 
               display: 'grid', 
               gridTemplateColumns: 'repeat(7, 1fr)', 
-              gridAutoRows: '120px', 
-              bgcolor: 'background.paper'
+              gridAutoRows: { xs: '92px', sm: '116px' }, 
+              bgcolor: 'background.paper',
+              flex: 1
             }}>
               {Array.from({ length: firstDayOfMonth }).map((_, i) => (
-                <Box key={`empty-${i}`} sx={{ borderRight: '1px solid', borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'action.hover', opacity: 0.2 }} />
+                <Box 
+                  key={`empty-${i}`} 
+                  sx={{ 
+                    borderRight: '1px solid', 
+                    borderBottom: '1px solid', 
+                    borderColor: 'divider', 
+                    bgcolor: (t) => alpha(t.palette.action.hover, 0.35)
+                  }} 
+                />
               ))}
 
               {Array.from({ length: daysInMonth }).map((_, i) => {
@@ -165,39 +249,69 @@ export default function CareCalendar() {
                     key={day}
                     onClick={() => setSelectedDate(new Date(year, month, day))}
                     sx={{ 
-                      borderRight: '1px solid', borderBottom: '1px solid', borderColor: 'divider',
-                      p: 1, position: 'relative', overflow: 'hidden',
-                      bgcolor: isSelected ? 'secondary.light' : isToday ? 'action.hover' : 'background.paper',
-                      cursor: 'pointer', transition: 'background-color 0.2s',
-                      '&:hover': { bgcolor: isSelected ? 'secondary.main' : 'action.hover' }
+                      borderRight: '1px solid', 
+                      borderBottom: '1px solid', 
+                      borderColor: 'divider',
+                      p: { xs: 0.6, sm: 1 }, 
+                      display: 'flex',
+                      flexDirection: 'column',
+                      overflow: 'hidden',
+                      bgcolor: isSelected 
+                        ? (t) => alpha(t.palette.primary.main, 0.08) 
+                        : isToday 
+                          ? (t) => alpha(t.palette.info.main, 0.04) 
+                          : 'background.paper',
+                      outline: isSelected ? '2px solid' : 'none',
+                      outlineColor: isSelected ? 'primary.main' : 'transparent',
+                      outlineOffset: -2,
+                      cursor: 'pointer', 
+                      transition: 'background-color 0.15s ease',
+                      '&:hover': { 
+                        bgcolor: isSelected 
+                          ? (t) => alpha(t.palette.primary.main, 0.12) 
+                          : 'action.hover' 
+                      }
                     }}
                   >
-                    <Typography 
-                      variant="caption" 
-                      fontWeight={isToday || isSelected ? 700 : 500} 
-                      sx={{ 
-                        position: 'absolute', top: 8, right: 8,
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        width: 24, height: 24, borderRadius: '50%',
-                        bgcolor: isToday ? 'primary.main' : 'transparent',
-                        color: isToday ? 'white' : isSelected ? 'primary.dark' : 'text.primary',
-                      }}
-                    >
-                      {day}
-                    </Typography>
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', mb: 0.5 }}>
+                      <Typography 
+                        variant="caption" 
+                        fontWeight={isToday || isSelected ? 700 : 500} 
+                        sx={{ 
+                          display: 'flex', 
+                          alignItems: 'center', 
+                          justifyContent: 'center',
+                          width: 24, 
+                          height: 24, 
+                          borderRadius: '50%',
+                          bgcolor: isToday ? 'primary.main' : isSelected ? (t) => alpha(t.palette.primary.main, 0.16) : 'transparent',
+                          color: isToday ? 'white' : isSelected ? 'primary.dark' : 'text.primary',
+                        }}
+                      >
+                        {day}
+                      </Typography>
+                    </Box>
 
-                    <Box sx={{ mt: 3.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.4, overflow: 'hidden' }}>
                       {dayTasks.slice(0, 2).map(task => {
                         const status = getComputedStatus(task);
                         const conf = statusConfig[status];
                         return (
                           <Tooltip key={task.id} title={`${task.type} - ${task.plantName}`} arrow>
                             <Box sx={{ 
-                              p: 0.5, px: 0.75, borderRadius: 1, fontSize: '0.65rem', fontWeight: 600,
-                              bgcolor: conf.bg, color: conf.text,
-                              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                              opacity: status === 'Completed' ? 0.6 : 1,
-                              borderLeft: `3px solid`, borderColor: conf.color
+                              py: 0.35, 
+                              px: 0.75, 
+                              borderRadius: 1, 
+                              fontSize: '0.66rem', 
+                              fontWeight: 600,
+                              bgcolor: conf.bg, 
+                              color: conf.text,
+                              whiteSpace: 'nowrap', 
+                              overflow: 'hidden', 
+                              textOverflow: 'ellipsis',
+                              opacity: status === 'Completed' ? 0.65 : 1,
+                              borderLeft: '3px solid', 
+                              borderColor: conf.color
                             }}>
                               {task.type}
                             </Box>
@@ -205,7 +319,10 @@ export default function CareCalendar() {
                         );
                       })}
                       {dayTasks.length > 2 && (
-                        <Typography variant="caption" sx={{ fontSize: '0.65rem', fontWeight: 600, color: 'text.secondary', pl: 0.5 }}>
+                        <Typography 
+                          variant="caption" 
+                          sx={{ fontSize: '0.65rem', fontWeight: 700, color: 'text.secondary', pl: 0.5, lineHeight: 1.2 }}
+                        >
                           +{dayTasks.length - 2} more
                         </Typography>
                       )}
@@ -218,11 +335,26 @@ export default function CareCalendar() {
         </Grid>
 
         {/* Side Panel */}
-        <Grid item xs={12} lg={3}>
-          <Card elevation={0} sx={{ borderRadius: 4, p: 3, height: '100%', border: '1px solid', borderColor: 'divider', display: 'flex', flexDirection: 'column' }}>
-            <Typography variant="h6" fontWeight={600} mb={0.5}>
-              {selectedDate.toLocaleDateString('en-US', { weekday: 'long' })}
-            </Typography>
+        <Grid item xs={12} lg={3.5} sx={{ minWidth: 0 }}>
+          <Card 
+            elevation={0} 
+            sx={{ 
+              borderRadius: 4, 
+              p: 3, 
+              height: '100%', 
+              border: '1px solid', 
+              borderColor: 'divider', 
+              bgcolor: 'background.paper',
+              display: 'flex', 
+              flexDirection: 'column' 
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+              <CalendarMonth fontSize="small" color="primary" />
+              <Typography variant="h6" fontWeight={700}>
+                {selectedDate.toLocaleDateString('en-US', { weekday: 'long' })}
+              </Typography>
+            </Box>
             <Typography variant="body2" color="text.secondary" mb={2}>
               {selectedDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
             </Typography>
@@ -232,15 +364,17 @@ export default function CareCalendar() {
               size="small" 
               color="primary" 
               variant="outlined"
-              sx={{ alignSelf: 'flex-start', mb: 2 }}
+              sx={{ alignSelf: 'flex-start', mb: 2, fontWeight: 600, borderRadius: 1.5 }}
             />
             <Divider sx={{ mb: 2 }} />
 
-            <Box sx={{ flex: 1, overflowY: 'auto', mb: 2 }}>
+            <Box sx={{ flex: 1, overflowY: 'auto', mb: 2.5, pr: 0.25 }}>
               {tasksForSelectedDay.length === 0 ? (
-                <Box sx={{ textAlign: 'center', py: 6, opacity: 0.6 }}>
-                  <EventNote sx={{ fontSize: 48, color: 'action.disabled', mb: 1 }} />
-                  <Typography variant="body2" color="text.secondary">No tasks scheduled for this day.</Typography>
+                <Box sx={{ textAlign: 'center', py: 6, px: 1, opacity: 0.75 }}>
+                  <EventNote sx={{ fontSize: 44, color: 'text.disabled', mb: 1 }} />
+                  <Typography variant="body2" fontWeight={500} color="text.secondary">
+                    No tasks scheduled for this day.
+                  </Typography>
                 </Box>
               ) : (
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -248,20 +382,34 @@ export default function CareCalendar() {
                     const status = getComputedStatus(task);
                     const conf = statusConfig[status];
                     return (
-                      <Box key={task.id} sx={{ p: 1.5, bgcolor: conf.bg, borderRadius: 2, borderLeft: `4px solid`, borderColor: conf.color }}>
-                        <Typography variant="subtitle2" fontWeight={600} color={conf.text}>
-                          {task.type} - {task.plantName}
+                      <Box 
+                        key={task.id} 
+                        sx={{ 
+                          p: 1.75, 
+                          bgcolor: conf.bg, 
+                          borderRadius: 2.5, 
+                          borderLeft: '4px solid', 
+                          borderColor: conf.color 
+                        }}
+                      >
+                        <Typography variant="subtitle2" fontWeight={700} color={conf.text} sx={{ lineHeight: 1.3 }}>
+                          {task.type} — {task.plantName}
                         </Typography>
-                        <Typography variant="caption" color={conf.text} display="block" mb={1.5} sx={{ opacity: 0.8 }}>
+                        <Typography variant="caption" color={conf.text} display="block" mt={0.25} mb={1.25} sx={{ opacity: 0.85, fontWeight: 500 }}>
                           {task.dueTime || 'Anytime'} • {status}
                         </Typography>
+                        {task.notes && (
+                          <Typography variant="caption" color={conf.text} display="block" mb={1.25} sx={{ opacity: 0.9 }}>
+                            {task.notes}
+                          </Typography>
+                        )}
                         
                         <Select
                           size="small"
                           fullWidth
                           value={task.status}
                           onChange={(e) => handleStatusChange(task, e.target.value)}
-                          sx={{ bgcolor: 'background.paper', fontSize: 12, height: 32 }}
+                          sx={{ bgcolor: 'background.paper', fontSize: 12, height: 34, borderRadius: 2 }}
                         >
                           <MenuItem value="Pending" sx={{ fontSize: 12 }}>Pending</MenuItem>
                           <MenuItem value="Completed" sx={{ fontSize: 12 }}>Completed</MenuItem>
@@ -273,7 +421,13 @@ export default function CareCalendar() {
               )}
             </Box>
 
-            <Button variant="outlined" fullWidth startIcon={<Add />} onClick={() => openAddModal(selectedDateStr)} sx={{ borderRadius: 2, mt: 'auto' }}>
+            <Button 
+              variant="outlined" 
+              fullWidth 
+              startIcon={<Add />} 
+              onClick={() => openAddModal(selectedDateStr)} 
+              sx={{ borderRadius: 2.5, py: 1, fontWeight: 600, mt: 'auto' }}
+            >
               Add Task
             </Button>
           </Card>
@@ -282,17 +436,35 @@ export default function CareCalendar() {
 
       {/* Add Modal */}
       <Dialog open={openModal} onClose={() => setOpenModal(false)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 4, p: 1 } }}>
-        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 600 }}>
+        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 700, pb: 1 }}>
           Schedule New Task
-          <IconButton onClick={() => setOpenModal(false)} size="small"><Close /></IconButton>
+          <IconButton onClick={() => setOpenModal(false)} size="small" sx={{ borderRadius: 2 }}>
+            <Close />
+          </IconButton>
         </DialogTitle>
         <form onSubmit={handleSave}>
-          <DialogContent>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, mt: 1 }}>
-              <TextField select fullWidth label="Select Plant" value={formData.plantId} onChange={(e) => setFormData({ ...formData, plantId: e.target.value })} required>
+          <DialogContent sx={{ pt: 1.5 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, mt: 0.5 }}>
+              <TextField 
+                select 
+                fullWidth 
+                label="Select Plant" 
+                value={formData.plantId} 
+                onChange={(e) => setFormData({ ...formData, plantId: e.target.value })} 
+                required
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
+              >
                 {plants.map(p => <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>)}
               </TextField>
-              <TextField select fullWidth label="Task Type" value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} required>
+              <TextField 
+                select 
+                fullWidth 
+                label="Task Type" 
+                value={formData.type} 
+                onChange={(e) => setFormData({ ...formData, type: e.target.value })} 
+                required
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
+              >
                 <MenuItem value="Watering">Watering</MenuItem>
                 <MenuItem value="Fertilizing">Fertilizing</MenuItem>
                 <MenuItem value="Pruning">Pruning</MenuItem>
@@ -312,6 +484,7 @@ export default function CareCalendar() {
                     InputLabelProps={{ shrink: true }} 
                     required 
                     sx={{
+                      '& .MuiOutlinedInput-root': { borderRadius: 2.5 },
                       '& input[type="date"]::-webkit-datetime-edit': { color: formData.dueDate ? 'inherit' : 'transparent' },
                       '& input[type="date"]:focus::-webkit-datetime-edit': { color: 'inherit' }
                     }}
@@ -327,6 +500,7 @@ export default function CareCalendar() {
                     onChange={(e) => setFormData({ ...formData, dueTime: e.target.value })} 
                     InputLabelProps={{ shrink: true }} 
                     sx={{
+                      '& .MuiOutlinedInput-root': { borderRadius: 2.5 },
                       '& .MuiInputLabel-root': { bgcolor: 'background.paper', px: 0.5 },
                       '& input[type="time"]::-webkit-datetime-edit': { color: formData.dueTime ? 'inherit' : 'transparent' },
                       '& input[type="time"]:focus::-webkit-datetime-edit': { color: 'inherit' }
@@ -334,12 +508,22 @@ export default function CareCalendar() {
                   />
                 </Grid>
               </Grid>
-              <TextField fullWidth label="Notes" multiline rows={2} value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} />
+              <TextField 
+                fullWidth 
+                label="Notes" 
+                multiline 
+                rows={2} 
+                value={formData.notes} 
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })} 
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
+              />
             </Box>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 3, pt: 2 }}>
-            <Button onClick={() => setOpenModal(false)} color="inherit">Cancel</Button>
-            <Button type="submit" variant="contained" disabled={saving} sx={{ px: 4 }}>
+            <Button onClick={() => setOpenModal(false)} color="inherit" sx={{ borderRadius: 2.5, px: 2.5 }}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" disabled={saving} sx={{ borderRadius: 2.5, px: 4, fontWeight: 600 }}>
               {saving ? 'Saving...' : 'Schedule Task'}
             </Button>
           </DialogActions>

@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Box, Typography, Grid, Button, TextField, MenuItem, 
-  Card, CardContent, Divider, Avatar, InputAdornment, CircularProgress, Alert 
+  Card, CardContent, Divider, Avatar, CircularProgress, Alert 
 } from '@mui/material';
 import { 
-  ArrowBack, Save, Spa, WaterDrop 
-} from '@mui/icons-material';
+  ArrowBack, Save, Spa, WaterDrop, CloudUpload 
+} from '@mui/icons-material'; // <-- Added CloudUpload icon
 import { usePlants } from '../../context/PlantContext';
 
 export default function AddPlant() {
@@ -27,17 +27,29 @@ export default function AddPlant() {
     soil: '',
     notes: '',
     health: 'Healthy',
-    image: 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=800',
+    image: 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=800', // Default image
   });
 
-  // 2. Update state when the user types
+  // 2. Update state when the user types in text fields
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // 3. Handle Submit (Connect to API)
+  // 3. Handle Image Upload (Converts file to Base64 string)
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData({ ...formData, image: reader.result });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // 4. Handle Submit (Connect to API)
   const handleSubmit = async (e) => {
-    e.preventDefault(); // Prevent default form refresh
+    e.preventDefault(); 
     
     if (!formData.name.trim()) {
       setError('Plant name is required.');
@@ -49,7 +61,6 @@ export default function AddPlant() {
 
     try {
       await addPlant(formData);
-      // Redirect to MyPlants page after success
       navigate('/plants'); 
     } catch (err) {
       console.error(err);
@@ -66,7 +77,7 @@ export default function AddPlant() {
         <Button 
           variant="outlined" 
           color="inherit" 
-          onClick={() => navigate('/plants')} // Changed from href to onClick
+          onClick={() => navigate('/plants')} 
           sx={{ minWidth: 0, p: 1, borderRadius: 2 }}
         >
           <ArrowBack />
@@ -79,31 +90,41 @@ export default function AddPlant() {
 
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
 
-      {/* 4. Form onSubmit is connected to handleSubmit */}
       <form onSubmit={handleSubmit}>
         <Grid container spacing={4}>
           
-          {/* Left Column: Image Preview */}
+          {/* Left Column: Image Upload & Preview */}
           <Grid item xs={12} md={4}>
             <Card elevation={0} sx={{ borderRadius: 4, height: '100%', border: '1px solid', borderColor: 'divider' }}>
               <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
                 <Typography variant="h6" fontWeight={600} mb={3} color="primary.dark">Plant Photo</Typography>
                 
+                {/* Image Preview */}
                 <Avatar 
                   src={formData.image}
                   variant="rounded"
-                  sx={{ width: 200, height: 200, mb: 3, borderRadius: 4 }}
+                  sx={{ width: 200, height: 200, mb: 3, borderRadius: 4, border: '2px dashed #ccc' }}
                 />
-                
-                <TextField 
-                  fullWidth 
-                  size="small" 
-                  label="Image URL" 
-                  name="image"
-                  value={formData.image}
-                  onChange={handleChange}
-                  sx={{ mt: 2 }}
-                />
+
+                {/* File Upload Button */}
+                <Button
+                  component="label"
+                  variant="outlined"
+                  startIcon={<CloudUpload />}
+                  sx={{ borderRadius: 2, width: '100%' }}
+                >
+                  Upload Image
+                  <input
+                    type="file"
+                    hidden
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                  />
+                </Button>
+                <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
+                  JPG, PNG or WEBP
+                </Typography>
+
               </CardContent>
             </Card>
           </Grid>
@@ -119,7 +140,6 @@ export default function AddPlant() {
 
               <Grid container spacing={3}>
                 <Grid item xs={12} sm={6}>
-                  {/* 5. Added name, value, and onChange to every input */}
                   <TextField fullWidth label="Plant Name" name="name" value={formData.name} onChange={handleChange} required />
                 </Grid>
                 <Grid item xs={12} sm={6}>

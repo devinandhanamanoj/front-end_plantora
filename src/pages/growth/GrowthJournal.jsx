@@ -1,12 +1,12 @@
 import { useState, useMemo, useEffect } from 'react';
 import {
-  Box, Typography, Grid, Card, Button, Avatar, Chip, Divider,
+  Box, Typography, Grid, Card, Button, Avatar, Chip, 
   Dialog, DialogTitle, DialogContent, DialogActions, TextField,
   MenuItem, IconButton, Stack, Snackbar, Alert, CircularProgress
 } from '@mui/material';
 import {
-  Add, Height, LocalFlorist, CalendarToday, Close, Timeline, Spa, ExpandMore
-} from '@mui/icons-material';
+  Add, Height, LocalFlorist, CalendarToday, Close, Timeline, Spa, ExpandMore, CloudUpload
+} from '@mui/icons-material'; // <-- Added CloudUpload
 import { usePlants } from '../../context/PlantContext';
 import { useGrowth } from '../../context/GrowthContext';
 
@@ -45,6 +45,18 @@ export default function GrowthJournal() {
       .filter(e => e.plantId === selectedPlantId)
       .sort((a, b) => new Date(b.date) - new Date(a.date)); // newest first
   }, [entries, selectedPlantId]);
+
+  // Handle Image Upload
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setNewEntry({ ...newEntry, image: reader.result });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleSaveEntry = async (e) => {
     e.preventDefault();
@@ -238,7 +250,26 @@ export default function GrowthJournal() {
                 <MenuItem value="Dormant">Dormant</MenuItem>
               </TextField>
 
-              <TextField fullWidth label="Current Look Image URL" value={newEntry.image} onChange={(e) => setNewEntry({ ...newEntry, image: e.target.value })} placeholder="https://..." />
+              {/* IMAGE UPLOAD SECTION */}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, p: 2, border: '1px dashed #ccc', borderRadius: 2 }}>
+                <Avatar 
+                  src={newEntry.image} 
+                  variant="rounded" 
+                  sx={{ width: 80, height: 80, borderRadius: 2, bgcolor: 'action.hover' }}
+                >
+                  <Spa />
+                </Avatar>
+                <Box>
+                  <Button variant="outlined" component="label" startIcon={<CloudUpload />} size="small">
+                    Upload Photo
+                    <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
+                  </Button>
+                  <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1 }}>
+                    JPG, PNG or WEBP
+                  </Typography>
+                </Box>
+              </Box>
+
               <TextField fullWidth label="Notes" multiline rows={3} value={newEntry.notes} onChange={(e) => setNewEntry({ ...newEntry, notes: e.target.value })} placeholder="New leaf unfurled, looks healthy..." />
             </Stack>
           </DialogContent>

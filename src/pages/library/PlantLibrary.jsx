@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import {
   Box, Typography, Grid, Card, CardContent, CardMedia, Button, TextField,
   InputAdornment, Chip, Stack, MenuItem, CircularProgress, Snackbar, Alert,
-  Dialog, DialogTitle, DialogContent, DialogActions, IconButton
+  Dialog, DialogTitle, DialogContent, DialogActions, IconButton, Avatar
 } from '@mui/material';
-import { Search, Add, WbSunny, WaterDrop, Spa, Close, Visibility } from '@mui/icons-material';
+import { Search, Add, WbSunny, WaterDrop, Spa, Close, Visibility, CloudUpload } from '@mui/icons-material';
 import { usePlants } from '../../context/PlantContext';
 
 export default function PlantLibrary() {
@@ -60,6 +60,18 @@ export default function PlantLibrary() {
       setSnack({ open: true, message: 'Failed to add plant.', severity: 'error' });
     } finally {
       setSavingId(null);
+    }
+  };
+
+  // Handle Image Upload for the Modal
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setNewPlant({ ...newPlant, image: reader.result });
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -124,7 +136,7 @@ export default function PlantLibrary() {
         </Grid>
       </Card>
 
-      {/* Cards Grid — exactly 5 per row on XL, identical size */}
+      {/* Cards Grid */}
       {filteredLibrary.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 8, bgcolor: 'background.paper', borderRadius: 4, border: '1px dashed', borderColor: 'divider' }}>
           <Typography variant="h6" color="text.secondary">No plants found matching your search.</Typography>
@@ -149,7 +161,7 @@ export default function PlantLibrary() {
               key={plant.id}
               elevation={0}
               sx={{
-                height: 380,               // identical height for every card
+                height: 380,
                 width: '100%',
                 display: 'flex',
                 flexDirection: 'column',
@@ -173,51 +185,30 @@ export default function PlantLibrary() {
                   sx={{ height: '100%', width: '100%', objectFit: 'cover' }}
                 />
                 <Chip
-  label={plant.difficulty}
-  size="small"
-  variant="outlined"
-  sx={{
-    position: 'absolute', 
-    top: 12, 
-    right: 12, 
-    fontWeight: 700,
-    bgcolor: 'background.paper', 
-    boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-    
-    // Dynamic color for text and border
-    color: plant.difficulty === 'Easy' ? 'success.dark' : plant.difficulty === 'Medium' ? 'warning.dark' : 'error.dark',
-    borderColor: plant.difficulty === 'Easy' ? 'success.main' : plant.difficulty === 'Medium' ? 'warning.main' : 'error.main',
-    
-    // Ensures the text stays colored in dark mode too
-    '& .MuiChip-label': {
-      color: 'inherit'
-    }
-  }}
-
+                  label={plant.difficulty}
+                  size="small"
+                  variant="outlined"
+                  sx={{
+                    position: 'absolute', 
+                    top: 12, 
+                    right: 12, 
+                    fontWeight: 700,
+                    bgcolor: 'background.paper', 
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                    color: plant.difficulty === 'Easy' ? 'success.dark' : plant.difficulty === 'Medium' ? 'warning.dark' : 'error.dark',
+                    borderColor: plant.difficulty === 'Easy' ? 'success.main' : plant.difficulty === 'Medium' ? 'warning.main' : 'error.main',
+                    '& .MuiChip-label': { color: 'inherit' }
+                  }}
                 />
               </Box>
 
               {/* Content */}
-              <CardContent
-                sx={{
-                  p: 2.5,
-                  flexGrow: 1,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  overflow: 'hidden',
-                }}
-              >
-                {/* Title block — reserved height so titles align across cards */}
+              <CardContent sx={{ p: 2.5, flexGrow: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                 <Box sx={{ mb: 1.5, minHeight: 48 }}>
-                  <Typography variant="h6" fontWeight={600} noWrap title={plant.commonName}>
-                    {plant.commonName}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary" fontStyle="italic" display="block" noWrap>
-                    {plant.scientificName}
-                  </Typography>
+                  <Typography variant="h6" fontWeight={600} noWrap title={plant.commonName}>{plant.commonName}</Typography>
+                  <Typography variant="caption" color="text.secondary" fontStyle="italic" display="block" noWrap>{plant.scientificName}</Typography>
                 </Box>
 
-                {/* Sunlight / Watering */}
                 <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
                   <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }} color="text.secondary">
                     <WbSunny fontSize="small" color="warning" /> {plant.sunlight}
@@ -227,18 +218,7 @@ export default function PlantLibrary() {
                   </Typography>
                 </Stack>
 
-                {/* Bottom Bar pinned to bottom */}
-                <Box
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    pt: 2,
-                    borderTop: '1px solid',
-                    borderColor: 'divider',
-                    mt: 'auto',
-                  }}
-                >
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pt: 2, borderTop: '1px solid', borderColor: 'divider', mt: 'auto' }}>
                   <Chip label={plant.category} size="small" variant="outlined" color="primary" sx={{ fontSize: '0.7rem', height: 24 }} />
 
                   <Stack direction="row" spacing={0.5}>
@@ -271,6 +251,7 @@ export default function PlantLibrary() {
         <form onSubmit={handleSaveToLibrary}>
           <DialogContent>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, mt: 1 }}>
+              
               <TextField fullWidth label="Common Name" value={newPlant.commonName} onChange={(e) => setNewPlant({ ...newPlant, commonName: e.target.value })} required />
               <TextField fullWidth label="Scientific Name" value={newPlant.scientificName} onChange={(e) => setNewPlant({ ...newPlant, scientificName: e.target.value })} />
 
@@ -292,7 +273,25 @@ export default function PlantLibrary() {
                 </Grid>
               </Grid>
 
-              <TextField fullWidth label="Image URL" value={newPlant.image} onChange={(e) => setNewPlant({ ...newPlant, image: e.target.value })} placeholder="https://..." />
+              {/* Image Upload Section in Modal */}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, p: 2, border: '1px dashed #ccc', borderRadius: 2 }}>
+                <Avatar 
+                  src={newPlant.image} 
+                  variant="rounded" 
+                  sx={{ width: 80, height: 80, borderRadius: 2, bgcolor: 'action.hover' }}
+                >
+                  <Spa />
+                </Avatar>
+                <Box>
+                  <Button variant="outlined" component="label" startIcon={<CloudUpload />} size="small">
+                    Upload Image
+                    <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
+                  </Button>
+                  <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1 }}>
+                    JPG, PNG or WEBP
+                  </Typography>
+                </Box>
+              </Box>
 
               <Grid container spacing={2}>
                 <Grid item xs={6}>

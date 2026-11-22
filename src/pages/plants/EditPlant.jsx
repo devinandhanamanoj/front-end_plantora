@@ -2,12 +2,12 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
   Box, Typography, Grid, Button, TextField, MenuItem, 
-  Card, CardContent, Divider, Avatar, InputAdornment,
+  Card, CardContent, Divider, Avatar, 
   CircularProgress, Alert, Dialog, DialogTitle, DialogContent, DialogActions 
 } from '@mui/material';
 import { 
-  ArrowBack, Save, Spa, WaterDrop, Delete 
-} from '@mui/icons-material';
+  ArrowBack, Save, Spa, WaterDrop, Delete, CloudUpload 
+} from '@mui/icons-material'; // <-- Added CloudUpload
 import { usePlants } from '../../context/PlantContext';
 
 export default function EditPlant() {
@@ -34,7 +34,6 @@ export default function EditPlant() {
         const data = await getPlantById(id);
         setFormData({
           ...data,
-          // Fallback defaults in case the DB has missing fields
           scientific: data.scientific || '',
           location: data.location || '',
           soil: data.soil || '',
@@ -53,6 +52,18 @@ export default function EditPlant() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  // Handle Image Upload (Converts file to Base64 string)
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData({ ...formData, image: reader.result });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name.trim()) return setError('Plant name is required.');
@@ -61,7 +72,7 @@ export default function EditPlant() {
     setError(null);
     try {
       await updatePlant(id, formData);
-      navigate('/plants'); // Go back to list on success
+      navigate('/plants');
     } catch (err) {
       setError('Failed to update plant.');
       setSaving(false);
@@ -113,21 +124,31 @@ export default function EditPlant() {
               <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
                 <Typography variant="h6" fontWeight={600} mb={3} color="primary.dark">Plant Photo</Typography>
                 
+                {/* Image Preview */}
                 <Avatar 
                   src={formData.image}
                   variant="rounded"
-                  sx={{ width: 200, height: 200, mb: 3, borderRadius: 4 }}
+                  sx={{ width: 200, height: 200, mb: 3, borderRadius: 4, border: '2px dashed #ccc' }}
                 />
                 
-                <TextField 
-                  fullWidth 
-                  size="small" 
-                  label="Image URL" 
-                  name="image"
-                  value={formData.image}
-                  onChange={handleChange}
-                  sx={{ mt: 1 }}
-                />
+                {/* File Upload Button */}
+                <Button
+                  component="label"
+                  variant="outlined"
+                  startIcon={<CloudUpload />}
+                  sx={{ borderRadius: 2, width: '100%' }}
+                >
+                  Change Image
+                  <input
+                    type="file"
+                    hidden
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                  />
+                </Button>
+                <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
+                  JPG, PNG or WEBP
+                </Typography>
               </CardContent>
             </Card>
           </Grid>

@@ -4,12 +4,12 @@ import {
   Box, Typography, Grid, Button, Card, CardContent, Chip, 
   Tabs, Tab, Divider, List, ListItem, ListItemText, ListItemIcon,
   CircularProgress, Alert, Dialog, DialogTitle, DialogContent, DialogActions,
-  Stack, Tooltip
+  Stack, Tooltip, alpha
 } from '@mui/material';
 import { 
   Edit, Delete, ArrowBack, WbSunny, WaterDrop, 
   LocationOn, Terrain, CheckCircle, LocalFlorist, 
-  PictureAsPdf, MedicalServices, Timeline, Height
+  PictureAsPdf, MedicalServices, Timeline, Height, Spa, Notes as NotesIcon
 } from '@mui/icons-material';
 import { usePlants } from '../../context/PlantContext';
 import { useTasks } from '../../context/TaskContext';
@@ -44,7 +44,6 @@ export default function PlantDetails() {
   const [tabValue, setTabValue] = useState(0);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  // Fetch plant data
   useEffect(() => {
     const fetchPlant = async () => {
       try {
@@ -59,7 +58,6 @@ export default function PlantDetails() {
     fetchPlant();
   }, [id]);
 
-  // Filter data for this specific plant
   const plantTasks = useMemo(() => {
     return tasks
       .filter(t => t.plantId === id)
@@ -92,7 +90,7 @@ export default function PlantDetails() {
   if (error || !plant) {
     return (
       <Box sx={{ maxWidth: 600, mx: 'auto', mt: 4 }}>
-        <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => navigate('/plants')}>Go Back</Button>}>
+        <Alert severity="error" sx={{ borderRadius: 3 }} action={<Button color="inherit" size="small" onClick={() => navigate('/plants')}>Go Back</Button>}>
           {error || 'Plant not found.'}
         </Alert>
       </Box>
@@ -100,51 +98,98 @@ export default function PlantDetails() {
   }
 
   return (
-    <Box data-aos="fade-in">
+    <Box data-aos="fade-in" sx={{ pb: 5 }}>
       {/* Top Navigation Bar */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
-        <Button variant="outlined" color="inherit" startIcon={<ArrowBack />} onClick={() => navigate('/plants')} sx={{ borderRadius: 2 }}>
+      <Box sx={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center', 
+        mb: 3.5, 
+        flexWrap: 'wrap', 
+        gap: 2 
+      }}>
+        <Button 
+          variant="outlined" 
+          color="inherit" 
+          startIcon={<ArrowBack />} 
+          onClick={() => navigate('/plants')} 
+          sx={{ borderRadius: 2.5, borderColor: 'divider' }}
+        >
           Back to Plants
         </Button>
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          
-          {/* DOWNLOAD ICON BUTTON - Navigates to Report Page */}
-          <Tooltip title="Generate Report">
+        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+          <Tooltip title="Generate PDF Report">
             <Button 
               variant="outlined" 
-              color="secondary" 
+              color="primary" 
+              startIcon={<PictureAsPdf />}
               onClick={() => navigate(`/plants/${id}/report`)} 
-              sx={{ borderRadius: 2, minWidth: 'auto', px: 2, color: 'primary.dark', borderColor: 'primary.main' }}
+              sx={{ borderRadius: 2.5 }}
             >
-              <PictureAsPdf />
+              Report
             </Button>
           </Tooltip>
 
-          <Button variant="outlined" startIcon={<Edit />} onClick={() => navigate(`/plants/${id}/edit`)} sx={{ borderRadius: 2 }}>
+          <Button 
+            variant="contained" 
+            startIcon={<Edit />} 
+            onClick={() => navigate(`/plants/${id}/edit`)} 
+            sx={{ borderRadius: 2.5 }}
+          >
             Edit Plant
           </Button>
-          <Button variant="outlined" color="error" startIcon={<Delete />} onClick={() => setConfirmOpen(true)} sx={{ borderRadius: 2 }}>
+          <Button 
+            variant="outlined" 
+            color="error" 
+            startIcon={<Delete />} 
+            onClick={() => setConfirmOpen(true)} 
+            sx={{ borderRadius: 2.5 }}
+          >
             Delete
           </Button>
         </Box>
       </Box>
 
-      <Grid container spacing={4}>
+      <Grid container spacing={3.5} alignItems="flex-start">
         {/* Left Column: Image & Notes */}
         <Grid item xs={12} md={5}>
-          <Card elevation={0} sx={{ borderRadius: 4, overflow: 'hidden', mb: 4, border: '1px solid', borderColor: 'divider', boxShadow: '0 12px 32px rgba(36,75,56,0.08)' }}>
-            <Box component="img" src={plant.image} alt={plant.name} sx={{ width: '100%', height: 400, objectFit: 'cover' }} />
+          <Card elevation={0} sx={{ 
+            borderRadius: 4, 
+            overflow: 'hidden', 
+            mb: 3, 
+            border: '1px solid', 
+            borderColor: 'divider', 
+            boxShadow: '0 10px 30px rgba(36, 75, 56, 0.06)' 
+          }}>
+            <Box 
+              component="img" 
+              src={plant.image} 
+              alt={plant.name} 
+              sx={{ width: '100%', height: { xs: 300, sm: 380 }, objectFit: 'cover', display: 'block' }} 
+            />
             <CardContent sx={{ p: 3 }}>
-              <Typography variant="h4" fontWeight={700} color="primary.dark" gutterBottom>{plant.name}</Typography>
-              <Typography variant="h6" color="text.secondary" sx={{ fontStyle: 'italic', mb: 2 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1.5, mb: 1 }}>
+                <Typography variant="h4" fontWeight={700} color="primary.dark" sx={{ lineHeight: 1.2 }}>
+                  {plant.name}
+                </Typography>
+                <Chip 
+                  label={plant.health} 
+                  color={healthColors[plant.health] || 'default'} 
+                  size="small"
+                  sx={{ fontWeight: 700, borderRadius: 1.5, mt: 0.5 }} 
+                />
+              </Box>
+              <Typography variant="subtitle1" color="text.secondary" sx={{ fontStyle: 'italic' }}>
                 {plant.scientific || 'Unknown species'}
               </Typography>
-              <Chip label={plant.health} color={healthColors[plant.health] || 'default'} sx={{ fontWeight: 600 }} />
             </CardContent>
           </Card>
           
           <Card elevation={0} sx={{ borderRadius: 4, p: 3, border: '1px solid', borderColor: 'divider' }}>
-            <Typography variant="h6" fontWeight={600} mb={1}>Notes</Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+              <NotesIcon fontSize="small" color="primary" />
+              <Typography variant="h6" fontWeight={700}>Notes</Typography>
+            </Box>
             <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.8 }}>
               {plant.notes || 'No notes added for this plant yet.'}
             </Typography>
@@ -154,96 +199,142 @@ export default function PlantDetails() {
         {/* Right Column: Specs & History Tabs */}
         <Grid item xs={12} md={7}>
           {/* Specifications Grid */}
-          <Card elevation={0} sx={{ borderRadius: 4, p: 3, mb: 4, border: '1px solid', borderColor: 'divider' }}>
-            <Typography variant="h6" fontWeight={600} mb={3}>Plant Specifications</Typography>
-            <Grid container spacing={3}>
-              <Grid item xs={6} sm={4}>
-                <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Category</Typography>
-                <Chip label={plant.category} size="small" variant="outlined" color="primary" />
-              </Grid>
-              <Grid item xs={6} sm={4}>
-                <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Location</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <LocationOn fontSize="small" color="action" />
-                  <Typography variant="body2">{plant.location || '—'}</Typography>
+          <Card elevation={0} sx={{ borderRadius: 4, p: 3, mb: 3, border: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h6" fontWeight={700} mb={2.5}>Plant Specifications</Typography>
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={6}>
+                <Box sx={{ p: 2, borderRadius: 3, bgcolor: 'background.default', border: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                  <Box sx={{ p: 1, borderRadius: 2, bgcolor: (t) => alpha(t.palette.primary.main, 0.1), display: 'flex' }}>
+                    <Spa fontSize="small" color="primary" />
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary" display="block">Category</Typography>
+                    <Typography variant="body2" fontWeight={600}>{plant.category}</Typography>
+                  </Box>
                 </Box>
               </Grid>
-              <Grid item xs={6} sm={4}>
-                <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Sunlight</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <WbSunny fontSize="small" color="warning" />
-                  <Typography variant="body2">{plant.sunlight}</Typography>
+
+              <Grid item xs={12} sm={6}>
+                <Box sx={{ p: 2, borderRadius: 3, bgcolor: 'background.default', border: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                  <Box sx={{ p: 1, borderRadius: 2, bgcolor: (t) => alpha(t.palette.secondary.main, 0.1), display: 'flex' }}>
+                    <LocationOn fontSize="small" color="action" />
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary" display="block">Location</Typography>
+                    <Typography variant="body2" fontWeight={600}>{plant.location || '—'}</Typography>
+                  </Box>
                 </Box>
               </Grid>
-              <Grid item xs={6} sm={4}>
-                <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Watering</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <WaterDrop fontSize="small" color="info" />
-                  <Typography variant="body2">{plant.water}</Typography>
+
+              <Grid item xs={12} sm={6}>
+                <Box sx={{ p: 2, borderRadius: 3, bgcolor: 'background.default', border: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                  <Box sx={{ p: 1, borderRadius: 2, bgcolor: (t) => alpha(t.palette.warning.main, 0.1), display: 'flex' }}>
+                    <WbSunny fontSize="small" color="warning" />
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary" display="block">Sunlight</Typography>
+                    <Typography variant="body2" fontWeight={600}>{plant.sunlight}</Typography>
+                  </Box>
                 </Box>
               </Grid>
-              <Grid item xs={6} sm={4}>
-                <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Soil</Typography>
-                <Typography variant="body2">{plant.soil || '—'}</Typography>
+
+              <Grid item xs={12} sm={6}>
+                <Box sx={{ p: 2, borderRadius: 3, bgcolor: 'background.default', border: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                  <Box sx={{ p: 1, borderRadius: 2, bgcolor: (t) => alpha(t.palette.info.main, 0.1), display: 'flex' }}>
+                    <WaterDrop fontSize="small" color="info" />
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary" display="block">Watering</Typography>
+                    <Typography variant="body2" fontWeight={600}>{plant.water}</Typography>
+                  </Box>
+                </Box>
+              </Grid>
+
+              <Grid item xs={12}>
+                <Box sx={{ p: 2, borderRadius: 3, bgcolor: 'background.default', border: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                  <Box sx={{ p: 1, borderRadius: 2, bgcolor: (t) => alpha(t.palette.success.main, 0.1), display: 'flex' }}>
+                    <Terrain fontSize="small" color="success" />
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary" display="block">Soil Mix</Typography>
+                    <Typography variant="body2" fontWeight={600}>{plant.soil || '—'}</Typography>
+                  </Box>
+                </Box>
               </Grid>
             </Grid>
 
             {plant.symptoms && (
               <>
                 <Divider sx={{ my: 3 }} />
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                  <MedicalServices color="error" fontSize="small" />
-                  <Typography variant="subtitle2" fontWeight={600} color="error.main">Health Alert</Typography>
+                <Box sx={{ 
+                  p: 2.5, 
+                  borderRadius: 3, 
+                  bgcolor: (t) => alpha(t.palette.error.main, 0.06), 
+                  border: '1px solid', 
+                  borderColor: (t) => alpha(t.palette.error.main, 0.2) 
+                }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                    <MedicalServices color="error" fontSize="small" />
+                    <Typography variant="subtitle2" fontWeight={700} color="error.main">Health Alert</Typography>
+                  </Box>
+                  <Grid container spacing={2}>
+                    <Grid item xs={12} sm={6}>
+                      <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Symptoms</Typography>
+                      <Typography variant="body2" fontWeight={500}>{plant.symptoms}</Typography>
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                      <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Action Taken</Typography>
+                      <Typography variant="body2" fontWeight={500}>{plant.actionTaken || 'None yet'}</Typography>
+                    </Grid>
+                  </Grid>
                 </Box>
-                <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
-                    <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Symptoms</Typography>
-                    <Typography variant="body2">{plant.symptoms}</Typography>
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Action Taken</Typography>
-                    <Typography variant="body2">{plant.actionTaken || 'None yet'}</Typography>
-                  </Grid>
-                </Grid>
               </>
             )}
           </Card>
 
           {/* Tabs for History */}
-          <Card elevation={0} sx={{ borderRadius: 4, border: '1px solid', borderColor: 'divider' }}>
-            <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 2 }}>
+          <Card elevation={0} sx={{ borderRadius: 4, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
+            <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 2, bgcolor: 'background.default' }}>
               <Tabs value={tabValue} onChange={(e, val) => setTabValue(val)} textColor="primary" indicatorColor="primary">
-                <Tab label={`Care History (${plantTasks.length})`} sx={{ fontWeight: 600 }} />
-                <Tab label={`Growth Journal (${plantGrowth.length})`} sx={{ fontWeight: 600 }} />
+                <Tab label={`Care History (${plantTasks.length})`} sx={{ fontWeight: 600, py: 2 }} />
+                <Tab label={`Growth Journal (${plantGrowth.length})`} sx={{ fontWeight: 600, py: 2 }} />
               </Tabs>
             </Box>
             <CardContent sx={{ p: 0 }}>
               
               {/* CARE HISTORY TAB */}
               {tabValue === 0 && (
-                <List>
+                <List disablePadding>
                   {plantTasks.length === 0 ? (
-                    <ListItem>
-                      <ListItemText primary="No care history yet" secondary="Complete tasks to see them here" />
-                    </ListItem>
+                    <Box sx={{ p: 4, textAlign: 'center' }}>
+                      <Typography variant="body1" fontWeight={600} color="text.primary" gutterBottom>
+                        No care history yet
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Complete scheduled tasks to build a care log here.
+                      </Typography>
+                    </Box>
                   ) : (
                     plantTasks.map((task, i) => (
                       <Box key={task.id}>
-                        <ListItem>
-                          <ListItemIcon>{taskIcons[task.type] || <CheckCircle />}</ListItemIcon>
+                        <ListItem sx={{ py: 2, px: 3 }}>
+                          <ListItemIcon sx={{ minWidth: 44 }}>
+                            {taskIcons[task.type] || <CheckCircle />}
+                          </ListItemIcon>
                           <ListItemText 
-                            primary={`${task.type} - ${task.status}`} 
-                            secondary={task.dueDate}
-                            primaryTypographyProps={{ fontWeight: 500 }} 
+                            primary={task.type} 
+                            secondary={`Due: ${task.dueDate}`}
+                            primaryTypographyProps={{ fontWeight: 600 }} 
                           />
                           <Chip 
                             label={task.status} 
                             size="small" 
                             color={task.status === 'Completed' ? 'success' : task.status === 'Pending' ? 'warning' : 'error'} 
                             variant="outlined" 
+                            sx={{ fontWeight: 600, borderRadius: 1.5 }}
                           />
                         </ListItem>
-                        {i < plantTasks.length - 1 && <Divider component="li" sx={{ ml: 9 }} />}
+                        {i < plantTasks.length - 1 && <Divider component="li" />}
                       </Box>
                     ))
                   )}
@@ -255,41 +346,51 @@ export default function PlantDetails() {
                 <Box>
                   {plantGrowth.length === 0 ? (
                     <Box sx={{ p: 4, textAlign: 'center' }}>
-                      <Typography color="text.secondary" mb={2}>No growth entries found for this plant yet.</Typography>
-                      <Button variant="contained" startIcon={<LocalFlorist />} onClick={() => navigate('/growth')} sx={{ borderRadius: 2 }}>
+                      <Typography variant="body1" fontWeight={600} color="text.primary" gutterBottom>
+                        No growth entries yet
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary" mb={2.5}>
+                        Track height, leaf count, and growth stages over time.
+                      </Typography>
+                      <Button 
+                        variant="contained" 
+                        startIcon={<LocalFlorist />} 
+                        onClick={() => navigate('/growth')} 
+                        sx={{ borderRadius: 2.5 }}
+                      >
                         Go to Growth Journal
                       </Button>
                     </Box>
                   ) : (
-                    <List>
+                    <List disablePadding>
                       {plantGrowth.map((entry, i) => (
                         <Box key={entry.id}>
-                          <ListItem alignItems="flex-start">
-                            <ListItemIcon sx={{ mt: 1 }}>
+                          <ListItem alignItems="flex-start" sx={{ py: 2, px: 3 }}>
+                            <ListItemIcon sx={{ mt: 0.5, minWidth: 44 }}>
                               <Timeline color="primary" />
                             </ListItemIcon>
                             <ListItemText
                               primary={
-                                <Stack direction="row" spacing={2} alignItems="center">
-                                  <Typography variant="subtitle2" fontWeight={600}>{entry.stage} Stage</Typography>
-                                  <Chip label={entry.date} size="small" variant="outlined" />
+                                <Stack direction="row" spacing={1.5} alignItems="center">
+                                  <Typography variant="subtitle2" fontWeight={700}>{entry.stage} Stage</Typography>
+                                  <Chip label={entry.date} size="small" variant="outlined" sx={{ borderRadius: 1.5, height: 22 }} />
                                 </Stack>
                               }
                               secondary={
                                 <Stack direction="row" spacing={3} sx={{ mt: 1 }}>
                                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                     <Height fontSize="small" color="action" />
-                                    <Typography variant="body2">{entry.height || '—'} cm</Typography>
+                                    <Typography variant="body2" fontWeight={500}>{entry.height || '—'} cm</Typography>
                                   </Box>
                                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                     <LocalFlorist fontSize="small" color="success" />
-                                    <Typography variant="body2">{entry.leaves || '0'} leaves</Typography>
+                                    <Typography variant="body2" fontWeight={500}>{entry.leaves || '0'} leaves</Typography>
                                   </Box>
                                 </Stack>
                               }
                             />
                           </ListItem>
-                          {i < plantGrowth.length - 1 && <Divider component="li" sx={{ ml: 9 }} />}
+                          {i < plantGrowth.length - 1 && <Divider component="li" />}
                         </Box>
                       ))}
                     </List>
@@ -302,16 +403,16 @@ export default function PlantDetails() {
       </Grid>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} PaperProps={{ sx: { borderRadius: 3 } }}>
-        <DialogTitle>Delete Plant?</DialogTitle>
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} PaperProps={{ sx: { borderRadius: 3, p: 0.5 } }}>
+        <DialogTitle sx={{ fontWeight: 700 }}>Delete Plant?</DialogTitle>
         <DialogContent>
-          <Typography>
+          <Typography color="text.secondary">
             Are you sure you want to delete <strong>{plant.name}</strong>? This action cannot be undone.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setConfirmOpen(false)} color="inherit">Cancel</Button>
-          <Button onClick={handleDelete} color="error" variant="contained">Delete</Button>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setConfirmOpen(false)} color="inherit" sx={{ borderRadius: 2 }}>Cancel</Button>
+          <Button onClick={handleDelete} color="error" variant="contained" sx={{ borderRadius: 2 }}>Delete</Button>
         </DialogActions>
       </Dialog>
     </Box>
