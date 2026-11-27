@@ -15,7 +15,6 @@ import {
 } from '@mui/icons-material';
 import { usePlants } from '../../context/PlantContext';
 
-/* ---------- Palette (matching your other pages) ---------- */
 const moss = '#1F3A2E';
 const sun = '#F0C84B';
 
@@ -49,10 +48,12 @@ export default function MyPlants() {
   }, [searchParams]);
 
   const handleDelete = async () => {
+    if (!deleteId) return;
     try {
       await deletePlant(deleteId);
     } catch (err) {
-      console.error("Failed to delete", err);
+      console.error("Failed to delete:", err);
+      alert("Failed to delete the plant. Please check the console.");
     } finally {
       setDeleteId(null);
       setDeleteName('');
@@ -73,7 +74,6 @@ export default function MyPlants() {
       return b.id - a.id;
     });
 
-  /* Shared input styling */
   const inputSx = {
     '& .MuiOutlinedInput-root': {
       borderRadius: '12px',

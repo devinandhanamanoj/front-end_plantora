@@ -44,20 +44,26 @@ export function PlantProvider({ children }) {
 
   const updatePlant = async (id, updates) => {
     const data = await plantService.update(id, updates);
-    setPlants((prev) => prev.map((p) => (p.id === id ? data : p)));
+    // ✅ Fixed: String coercion
+    setPlants((prev) => prev.map((p) => (String(p.id) === String(id) ? data : p)));
     return data;
   };
 
   const deletePlant = async (id) => {
-    await plantService.delete(id);
-    setPlants((prev) => prev.filter((p) => p.id !== id));
+    try {
+      await plantService.delete(id);
+      // ✅ Fixed: String coercion
+      setPlants((prev) => prev.filter((p) => String(p.id) !== String(id)));
+    } catch (err) {
+      console.error("Error deleting plant from context:", err);
+      throw err;
+    }
   };
 
   const getPlantById = async (id) => {
     return await plantService.getById(id);
   };
 
-  // --- ADDED: Function to save a new plant to the Library ---
   const addLibraryPlant = async (newPlant) => {
     const res = await axiosInstance.post('/plantLibrary', newPlant);
     setLibrary((prev) => [...prev, res.data]);
@@ -68,7 +74,7 @@ export function PlantProvider({ children }) {
     <PlantCtx.Provider value={{ 
       plants, loading, library, 
       addPlant, updatePlant, deletePlant, getPlantById, fetchPlants,
-      addLibraryPlant // <-- EXPORTED HERE
+      addLibraryPlant 
     }}>
       {children}
     </PlantCtx.Provider>

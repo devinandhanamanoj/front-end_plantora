@@ -13,7 +13,6 @@ import {
 import { useTasks } from '../../context/TaskContext';
 import { usePlants } from '../../context/PlantContext';
 
-/* ---------- Palette (matching your other pages) ---------- */
 const moss = '#1F3A2E';
 const sun = '#F0C84B';
 
@@ -26,7 +25,6 @@ const taskConfig = {
   'Pest Inspection': { icon: <BugReport fontSize="small" />, color: 'error' },
 };
 
-// Helper to compute status (auto overdue detection)
 const getComputedStatus = (task) => {
   if (task.status === 'Completed') return 'Completed';
   if (!task.dueDate) return 'Pending';
@@ -71,11 +69,29 @@ export default function CareTasks() {
     setSaving(true);
     try {
       const plantName = plants.find(p => p.id === formData.plantId)?.name || 'Unknown';
-      const payload = { ...formData, plantName };
-      if (editingTask) await updateTask(editingTask.id, payload);
-      else await addTask(payload);
+      
+      // ✅ FIX: We DO NOT add an 'id' here. 
+      // JSON Server will generate a safe, standard ID automatically.
+      const payload = { 
+        plantId: formData.plantId,
+        plantName: plantName,
+        type: formData.type,
+        dueDate: formData.dueDate,
+        dueTime: formData.dueTime,
+        notes: formData.notes,
+        status: formData.status || 'Pending'
+      };
+
+      if (editingTask) {
+        await updateTask(editingTask.id, payload);
+      } else {
+        await addTask(payload);
+      }
       setOpenModal(false);
-    } catch (err) { console.error(err); }
+    } catch (err) { 
+      console.error("Failed to save task:", err);
+      alert("Failed to save task. Check console."); 
+    }
     finally { setSaving(false); }
   };
 
@@ -84,16 +100,21 @@ export default function CareTasks() {
   };
 
   const handleDelete = async () => {
-    await deleteTask(deleteId);
-    setDeleteId(null);
+    if (!deleteId) return;
+    try {
+      await deleteTask(deleteId);
+    } catch (err) {
+      console.error("Failed to delete task:", err);
+      alert("Failed to delete the task. Check console.");
+    } finally {
+      setDeleteId(null);
+    }
   };
 
-  // Stats
   const pendingCount = tasks.filter(t => getComputedStatus(t) === 'Pending').length;
   const overdueCount = tasks.filter(t => getComputedStatus(t) === 'Overdue').length;
   const completedCount = tasks.filter(t => t.status === 'Completed').length;
 
-  // Filtered tasks based on tab
   const filteredTasks = tasks.filter(t => {
     const computed = getComputedStatus(t);
     if (tab === 1) return computed === 'Pending';
@@ -110,7 +131,6 @@ export default function CareTasks() {
     { label: 'Completed', val: completedCount, hint: 'Finished care logs', accent: sun, icon: <CheckCircle /> },
   ];
 
-  /* Shared input styling */
   const inputSx = {
     '& .MuiOutlinedInput-root': {
       borderRadius: '12px',
@@ -121,12 +141,10 @@ export default function CareTasks() {
     }
   };
 
-  /* 🔧 FULLY FIXED DATE/TIME STYLING */
-  /* Prevents native browser text overlap on both Date and Time inputs */
   const dateTimeSx = {
     ...inputSx,
     '& input[type="date"], & input[type="time"]': {
-      minHeight: '1.4375em', // Ensures consistent height
+      minHeight: '1.4375em',
     },
     '& input[type="date"]::-webkit-datetime-edit, & input[type="time"]::-webkit-datetime-edit': { 
       color: 'transparent' 
@@ -414,7 +432,6 @@ export default function CareTasks() {
               </TextField>
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6}>
-                  {/* FIXED DATE INPUT */}
                   <TextField 
                     sx={dateTimeSx} 
                     fullWidth 
@@ -427,7 +444,6 @@ export default function CareTasks() {
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  {/* FIXED TIME INPUT */}
                   <TextField 
                     sx={dateTimeSx} 
                     fullWidth 

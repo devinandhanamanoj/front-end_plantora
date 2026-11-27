@@ -29,14 +29,21 @@ export function TaskProvider({ children }) {
   };
 
   const updateTask = async (id, updates) => {
-  const res = await axiosInstance.patch(`/careTasks/${id}`, updates);
-  setTasks((prev) => prev.map((t) => (t.id === id ? res.data : t)));
-  return res.data;
-};
+    const res = await axiosInstance.patch(`/careTasks/${id}`, updates);
+    // ✅ Fixed: String coercion
+    setTasks((prev) => prev.map((t) => (String(t.id) === String(id) ? res.data : t)));
+    return res.data;
+  };
 
   const deleteTask = async (id) => {
-    await axiosInstance.delete(`/careTasks/${id}`);
-    setTasks((prev) => prev.filter((t) => t.id !== id));
+    try {
+      await axiosInstance.delete(`/careTasks/${id}`);
+      // ✅ Fixed: String coercion
+      setTasks((prev) => prev.filter((t) => String(t.id) !== String(id)));
+    } catch (err) {
+      console.error("Error deleting task from context:", err);
+      throw err;
+    }
   };
 
   return (
