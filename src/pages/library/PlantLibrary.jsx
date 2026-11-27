@@ -1,14 +1,21 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Box, Typography, Grid, Card, CardContent, CardMedia, Button, TextField,
+  Box, Typography, Card, CardContent, CardMedia, Button, TextField,
   InputAdornment, Chip, Stack, MenuItem, CircularProgress, Snackbar, Alert,
-  Dialog, DialogTitle, DialogContent, DialogActions, IconButton, Avatar
+  Dialog, DialogTitle, DialogContent, DialogActions, IconButton, useTheme, alpha
 } from '@mui/material';
-import { Search, Add, WbSunny, WaterDrop, Spa, Close, Visibility, CloudUpload } from '@mui/icons-material';
+import { 
+  Search, Add, WbSunny, WaterDrop, Spa, Close, Visibility, CloudUpload 
+} from '@mui/icons-material';
 import { usePlants } from '../../context/PlantContext';
 
+/* ---------- Palette (matching your other pages) ---------- */
+const moss = '#1F3A2E';
+const sun = '#F0C84B';
+
 export default function PlantLibrary() {
+  const theme = useTheme();
   const { plants, library, addPlant, addLibraryPlant, loading } = usePlants();
   const navigate = useNavigate();
 
@@ -95,50 +102,98 @@ export default function PlantLibrary() {
     }
   };
 
+  /* Shared input styling */
+  const inputSx = {
+    '& .MuiOutlinedInput-root': {
+      borderRadius: '12px',
+      bgcolor: (t) => t.palette.mode === 'dark' ? alpha(t.palette.background.paper, 0.5) : '#FAFBFA',
+      '& fieldset': { borderColor: 'divider' },
+      '&:hover fieldset': { borderColor: 'primary.main' },
+      '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    }
+  };
+
   if (loading) return <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}><CircularProgress /></Box>;
 
   return (
-    <Box data-aos="fade-up">
+    <Box data-aos="fade-up" sx={{ maxWidth: 1400, mx: 'auto', pb: 8 }}>
+      
       {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={2} sx={{ mb: 4 }}>
         <Box>
-          <Typography variant="h4" fontWeight={600} color="primary.dark">Plant Library</Typography>
-          <Typography variant="body1" color="text.secondary">
+          <Typography variant="h4" fontWeight={800} color="text.primary" sx={{ letterSpacing: '-0.5px' }}>
+            Plant Library
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
             Discover and manage plants for the future ({filteredLibrary.length} plants).
           </Typography>
         </Box>
-        <Button variant="contained" startIcon={<Add />} onClick={() => setOpenModal(true)} sx={{ borderRadius: 2, px: 3 }}>
+        <Button 
+          variant="contained" 
+          startIcon={<Add />} 
+          onClick={() => setOpenModal(true)} 
+          sx={{ 
+            borderRadius: '999px', 
+            px: 3, 
+            py: 1.1, 
+            fontWeight: 700,
+            bgcolor: sun,
+            color: moss,
+            boxShadow: 'none',
+            '&:hover': { bgcolor: '#e6bb35', boxShadow: 'none' }
+          }}
+        >
           Add to Library
         </Button>
-      </Box>
+      </Stack>
 
       {/* Search + Filter */}
-      <Card elevation={0} sx={{ p: 2.5, mb: 4, borderRadius: 4, border: '1px solid', borderColor: 'divider' }}>
-        <Grid container spacing={2.5} alignItems="center">
-          <Grid item xs={12} md={5}>
-            <TextField
-              fullWidth size="small" placeholder="Search by name or species..."
-              value={search} onChange={(e) => setSearch(e.target.value)}
-              InputProps={{ startAdornment: <InputAdornment position="start"><Search color="action" fontSize="small" /></InputAdornment> }}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6} md={2.5}>
-            <TextField
-              select fullWidth size="small" label="Category" value={category} onChange={(e) => setCategory(e.target.value)}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
-            >
-              {['All', 'Flowering', 'Medicinal', 'Foliage', 'Succulent'].map((opt) => (
-                <MenuItem key={opt} value={opt}>{opt}</MenuItem>
-              ))}
-            </TextField>
-          </Grid>
-        </Grid>
+      <Card 
+        elevation={0} 
+        sx={{ 
+          p: 2.5, 
+          mb: 4, 
+          borderRadius: '28px', 
+          border: '1px solid', 
+          borderColor: 'divider',
+          bgcolor: 'background.paper'
+        }}
+      >
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 1fr' }, gap: 2 }}>
+          <TextField
+            sx={inputSx}
+            fullWidth 
+            size="small" 
+            placeholder="Search by name or species..."
+            value={search} 
+            onChange={(e) => setSearch(e.target.value)}
+            InputProps={{ 
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search color="action" fontSize="small" />
+                </InputAdornment>
+              ) 
+            }}
+          />
+          <TextField
+            sx={inputSx}
+            select 
+            fullWidth 
+            size="small" 
+            label="Category" 
+            value={category} 
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            {['All', 'Flowering', 'Medicinal', 'Foliage', 'Succulent'].map((opt) => (
+              <MenuItem key={opt} value={opt}>{opt}</MenuItem>
+            ))}
+          </TextField>
+        </Box>
       </Card>
 
       {/* Cards Grid */}
       {filteredLibrary.length === 0 ? (
-        <Box sx={{ textAlign: 'center', py: 8, bgcolor: 'background.paper', borderRadius: 4, border: '1px dashed', borderColor: 'divider' }}>
+        <Box sx={{ textAlign: 'center', py: 8, bgcolor: 'background.paper', borderRadius: '28px', border: '1px dashed', borderColor: 'divider' }}>
           <Typography variant="h6" color="text.secondary">No plants found matching your search.</Typography>
         </Box>
       ) : (
@@ -165,24 +220,30 @@ export default function PlantLibrary() {
                 width: '100%',
                 display: 'flex',
                 flexDirection: 'column',
-                borderRadius: 4,
+                borderRadius: '28px',
                 border: '1px solid',
                 borderColor: 'divider',
                 overflow: 'hidden',
                 transition: 'transform 0.2s ease, box-shadow 0.2s ease',
                 '&:hover': {
                   transform: 'translateY(-4px)',
-                  boxShadow: '0 12px 24px rgba(36,75,56,0.08)',
+                  boxShadow: '0 12px 24px rgba(18,36,28,0.10)',
                 },
               }}
             >
               {/* Image */}
-              <Box sx={{ position: 'relative', height: 180, flexShrink: 0 }}>
+              <Box sx={{ position: 'relative', height: 180, flexShrink: 0, overflow: 'hidden' }}>
                 <CardMedia
                   component="img"
                   image={plant.image}
                   alt={plant.commonName}
-                  sx={{ height: '100%', width: '100%', objectFit: 'cover' }}
+                  sx={{ 
+                    height: '100%', 
+                    width: '100%', 
+                    objectFit: 'cover',
+                    transition: 'transform 0.4s ease',
+                    '&:hover': { transform: 'scale(1.05)' }
+                  }}
                 />
                 <Chip
                   label={plant.difficulty}
@@ -205,24 +266,34 @@ export default function PlantLibrary() {
               {/* Content */}
               <CardContent sx={{ p: 2.5, flexGrow: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                 <Box sx={{ mb: 1.5, minHeight: 48 }}>
-                  <Typography variant="h6" fontWeight={600} noWrap title={plant.commonName}>{plant.commonName}</Typography>
+                  <Typography variant="h6" fontWeight={700} noWrap title={plant.commonName}>{plant.commonName}</Typography>
                   <Typography variant="caption" color="text.secondary" fontStyle="italic" display="block" noWrap>{plant.scientificName}</Typography>
                 </Box>
 
-                <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
-                  <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }} color="text.secondary">
-                    <WbSunny fontSize="small" color="warning" /> {plant.sunlight}
+                <Stack direction="row" spacing={2.5} sx={{ mb: 2 }}>
+                  <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }} color="text.secondary" fontWeight={500}>
+                    <WbSunny fontSize="small" sx={{ color: sun }} /> {plant.sunlight}
                   </Typography>
-                  <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }} color="text.secondary">
+                  <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }} color="text.secondary" fontWeight={500}>
                     <WaterDrop fontSize="small" color="info" /> {plant.watering}
                   </Typography>
                 </Stack>
 
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pt: 2, borderTop: '1px solid', borderColor: 'divider', mt: 'auto' }}>
-                  <Chip label={plant.category} size="small" variant="outlined" color="primary" sx={{ fontSize: '0.7rem', height: 24 }} />
+                  <Chip 
+                    label={plant.category} 
+                    size="small" 
+                    variant="outlined" 
+                    color="primary" 
+                    sx={{ fontSize: '0.7rem', height: 24, fontWeight: 600, borderRadius: '6px' }} 
+                  />
 
-                  <Stack direction="row" spacing={0.5}>
-                    <IconButton size="small" color="primary" onClick={() => navigate(`/library/${plant.id}`)} sx={{ bgcolor: 'action.hover' }}>
+                  <Stack direction="row" spacing={1}>
+                    <IconButton 
+                      size="small" 
+                      onClick={() => navigate(`/library/${plant.id}`)} 
+                      sx={{ bgcolor: 'action.hover', borderRadius: '10px', color: 'text.secondary', '&:hover': { color: 'primary.main' } }}
+                    >
                       <Visibility fontSize="small" />
                     </IconButton>
                     <Button
@@ -230,7 +301,16 @@ export default function PlantLibrary() {
                       size="small"
                       onClick={() => handleAddToMyPlants(plant)}
                       disabled={savingId === plant.id}
-                      sx={{ borderRadius: 2, px: 1.5, fontSize: '0.75rem' }}
+                      sx={{ 
+                        borderRadius: '999px', 
+                        px: 2, 
+                        fontSize: '0.75rem', 
+                        fontWeight: 700,
+                        bgcolor: sun,
+                        color: moss,
+                        boxShadow: 'none',
+                        '&:hover': { bgcolor: '#e6bb35', boxShadow: 'none' }
+                      }}
                     >
                       {savingId === plant.id ? '...' : 'Add'}
                     </Button>
@@ -243,81 +323,113 @@ export default function PlantLibrary() {
       )}
 
       {/* Add to Library Modal */}
-      <Dialog open={openModal} onClose={() => setOpenModal(false)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 4, p: 1 } }}>
-        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 600 }}>
+      <Dialog 
+        open={openModal} 
+        onClose={() => setOpenModal(false)} 
+        fullWidth 
+        maxWidth="sm" 
+        PaperProps={{ sx: { borderRadius: '28px', p: 1 } }}
+      >
+        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 800, pb: 1 }}>
           Add New Plant to Library
-          <IconButton onClick={() => setOpenModal(false)} size="small"><Close /></IconButton>
+          <IconButton onClick={() => setOpenModal(false)} size="small" sx={{ borderRadius: '12px', bgcolor: 'action.hover' }}>
+            <Close fontSize="small" />
+          </IconButton>
         </DialogTitle>
         <form onSubmit={handleSaveToLibrary}>
-          <DialogContent>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, mt: 1 }}>
+          <DialogContent sx={{ pt: 1.5 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, mt: 0.5 }}>
               
-              <TextField fullWidth label="Common Name" value={newPlant.commonName} onChange={(e) => setNewPlant({ ...newPlant, commonName: e.target.value })} required />
-              <TextField fullWidth label="Scientific Name" value={newPlant.scientificName} onChange={(e) => setNewPlant({ ...newPlant, scientificName: e.target.value })} />
+              <TextField sx={inputSx} fullWidth label="Common Name" value={newPlant.commonName} onChange={(e) => setNewPlant({ ...newPlant, commonName: e.target.value })} required />
+              <TextField sx={inputSx} fullWidth label="Scientific Name" value={newPlant.scientificName} onChange={(e) => setNewPlant({ ...newPlant, scientificName: e.target.value })} />
 
-              <Grid container spacing={2}>
-                <Grid item xs={6}>
-                  <TextField select fullWidth label="Category" value={newPlant.category} onChange={(e) => setNewPlant({ ...newPlant, category: e.target.value })}>
-                    <MenuItem value="Flowering">Flowering</MenuItem>
-                    <MenuItem value="Medicinal">Medicinal</MenuItem>
-                    <MenuItem value="Foliage">Foliage</MenuItem>
-                    <MenuItem value="Succulent">Succulent</MenuItem>
-                  </TextField>
-                </Grid>
-                <Grid item xs={6}>
-                  <TextField select fullWidth label="Difficulty" value={newPlant.difficulty} onChange={(e) => setNewPlant({ ...newPlant, difficulty: e.target.value })}>
-                    <MenuItem value="Easy">Easy</MenuItem>
-                    <MenuItem value="Medium">Medium</MenuItem>
-                    <MenuItem value="Hard">Hard</MenuItem>
-                  </TextField>
-                </Grid>
-              </Grid>
+              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                <TextField sx={inputSx} select fullWidth label="Category" value={newPlant.category} onChange={(e) => setNewPlant({ ...newPlant, category: e.target.value })}>
+                  <MenuItem value="Flowering">Flowering</MenuItem>
+                  <MenuItem value="Medicinal">Medicinal</MenuItem>
+                  <MenuItem value="Foliage">Foliage</MenuItem>
+                  <MenuItem value="Succulent">Succulent</MenuItem>
+                </TextField>
+                <TextField sx={inputSx} select fullWidth label="Difficulty" value={newPlant.difficulty} onChange={(e) => setNewPlant({ ...newPlant, difficulty: e.target.value })}>
+                  <MenuItem value="Easy">Easy</MenuItem>
+                  <MenuItem value="Medium">Medium</MenuItem>
+                  <MenuItem value="Hard">Hard</MenuItem>
+                </TextField>
+              </Box>
 
               {/* Image Upload Section in Modal */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, p: 2, border: '1px dashed #ccc', borderRadius: 2 }}>
-                <Avatar 
-                  src={newPlant.image} 
-                  variant="rounded" 
-                  sx={{ width: 80, height: 80, borderRadius: 2, bgcolor: 'action.hover' }}
-                >
-                  <Spa />
-                </Avatar>
+              <Box sx={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: 3, 
+                p: 2, 
+                border: '1px dashed', 
+                borderColor: 'divider', 
+                borderRadius: '16px',
+                bgcolor: (t) => t.palette.mode === 'dark' ? 'rgba(207,224,187,0.05)' : alpha(theme.palette.primary.main, 0.03),
+              }}>
+                <Box 
+                  component="img"
+                  src={newPlant.image || 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=800'} 
+                  sx={{ width: 80, height: 80, borderRadius: '12px', objectFit: 'cover' }}
+                />
                 <Box>
-                  <Button variant="outlined" component="label" startIcon={<CloudUpload />} size="small">
+                  <Button 
+                    variant="outlined" 
+                    component="label" 
+                    startIcon={<CloudUpload />} 
+                    size="small"
+                    sx={{ borderRadius: '999px', textTransform: 'none', fontWeight: 600, borderColor: 'divider', color: 'text.primary' }}
+                  >
                     Upload Image
                     <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
                   </Button>
-                  <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1 }}>
+                  <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1, fontWeight: 500 }}>
                     JPG, PNG or WEBP
                   </Typography>
                 </Box>
               </Box>
 
-              <Grid container spacing={2}>
-                <Grid item xs={6}>
-                  <TextField select fullWidth label="Sunlight" value={newPlant.sunlight} onChange={(e) => setNewPlant({ ...newPlant, sunlight: e.target.value })}>
-                    <MenuItem value="Full Sun">Full Sun</MenuItem>
-                    <MenuItem value="Partial Sun">Partial Sun</MenuItem>
-                    <MenuItem value="Indirect">Indirect</MenuItem>
-                    <MenuItem value="Low">Low</MenuItem>
-                  </TextField>
-                </Grid>
-                <Grid item xs={6}>
-                  <TextField select fullWidth label="Watering" value={newPlant.watering} onChange={(e) => setNewPlant({ ...newPlant, watering: e.target.value })}>
-                    <MenuItem value="Daily">Daily</MenuItem>
-                    <MenuItem value="Weekly">Weekly</MenuItem>
-                    <MenuItem value="Bi-weekly">Bi-weekly</MenuItem>
-                    <MenuItem value="Monthly">Monthly</MenuItem>
-                  </TextField>
-                </Grid>
-              </Grid>
+              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                <TextField sx={inputSx} select fullWidth label="Sunlight" value={newPlant.sunlight} onChange={(e) => setNewPlant({ ...newPlant, sunlight: e.target.value })}>
+                  <MenuItem value="Full Sun">Full Sun</MenuItem>
+                  <MenuItem value="Partial Sun">Partial Sun</MenuItem>
+                  <MenuItem value="Indirect">Indirect</MenuItem>
+                  <MenuItem value="Low">Low</MenuItem>
+                </TextField>
+                <TextField sx={inputSx} select fullWidth label="Watering" value={newPlant.watering} onChange={(e) => setNewPlant({ ...newPlant, watering: e.target.value })}>
+                  <MenuItem value="Daily">Daily</MenuItem>
+                  <MenuItem value="Weekly">Weekly</MenuItem>
+                  <MenuItem value="Bi-weekly">Bi-weekly</MenuItem>
+                  <MenuItem value="Monthly">Monthly</MenuItem>
+                </TextField>
+              </Box>
 
-              <TextField fullWidth label="Description" multiline rows={3} value={newPlant.description} onChange={(e) => setNewPlant({ ...newPlant, description: e.target.value })} />
+              <TextField sx={inputSx} fullWidth label="Description" multiline rows={3} value={newPlant.description} onChange={(e) => setNewPlant({ ...newPlant, description: e.target.value })} />
             </Box>
           </DialogContent>
-          <DialogActions sx={{ px: 3, pb: 3, pt: 2 }}>
-            <Button onClick={() => setOpenModal(false)} color="inherit">Cancel</Button>
-            <Button type="submit" variant="contained" disabled={savingToLibrary} sx={{ px: 4 }}>
+          <DialogActions sx={{ px: 3, pb: 3, pt: 1 }}>
+            <Button 
+              onClick={() => setOpenModal(false)} 
+              sx={{ borderRadius: '999px', textTransform: 'none', fontWeight: 600, color: 'text.secondary', px: 2.5 }}
+            >
+              Cancel
+            </Button>
+            <Button 
+              type="submit" 
+              variant="contained" 
+              disabled={savingToLibrary} 
+              sx={{ 
+                borderRadius: '999px', 
+                px: 4, 
+                textTransform: 'none',
+                fontWeight: 700,
+                bgcolor: sun, 
+                color: moss,
+                boxShadow: 'none',
+                '&:hover': { bgcolor: '#e6bb35', boxShadow: 'none' }
+              }}
+            >
               {savingToLibrary ? 'Saving...' : 'Save to Library'}
             </Button>
           </DialogActions>
@@ -331,7 +443,7 @@ export default function PlantLibrary() {
         onClose={() => setSnack({ ...snack, open: false })}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       >
-        <Alert severity={snack.severity} sx={{ borderRadius: 2, fontWeight: 500 }}>
+        <Alert severity={snack.severity} sx={{ borderRadius: '12px', fontWeight: 600, boxShadow: '0 8px 24px rgba(0,0,0,0.2)' }}>
           {snack.message}
         </Alert>
       </Snackbar>

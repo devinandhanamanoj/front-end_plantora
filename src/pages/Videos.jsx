@@ -1,82 +1,71 @@
 import { useState } from 'react';
-import { 
-  Box, Typography, Card, CardContent, CardMedia, Chip, Avatar, Divider, Stack, alpha 
+import {
+  Box, Typography, Card, CardContent, CardMedia, Chip, Avatar, 
+  Divider, Stack, Link, alpha, useTheme
 } from '@mui/material';
-import { PlayArrow, OndemandVideo, AccessTime, LiveTv } from '@mui/icons-material';
+import { PlayArrow, OndemandVideo, AccessTime, LiveTv, OpenInNew } from '@mui/icons-material';
 
-// Data for the videos
+/* ---------- Palette (matching your other pages) ---------- */
+const moss = '#1F3A2E';
+const sun = '#F0C84B';
+
+// Real YouTube videos. `channel` and `duration` are optional: add them
+// (e.g. channel: 'Name', duration: '12:45') once verified on YouTube.
 const VIDEO_DATA = [
   {
     id: 'v1',
-    title: 'How to Care for Beginner Houseplants',
-    channel: 'Epic Gardening',
-    youtubeId: '9w2M5zS65q8', // Real YouTube Video ID
+    title: 'The Complete Beginner’s Guide to Healthy Houseplants',
+    youtubeId: 'FiQ1ijUc1ck',
     category: 'Beginner',
-    duration: '12:45',
-    thumbnail: 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=800&auto=format&fit=crop',
-    desc: 'The ultimate guide to keeping your first houseplants alive and thriving.'
+    desc: 'A Memphis Botanic Garden walkthrough of watering, repotting and everyday indoor plant care.'
   },
   {
     id: 'v2',
-    title: 'The Truth About Watering Plants',
-    channel: 'Planterina',
-    youtubeId: 'm0X4dY6z9Qk',
+    title: 'How to Water Houseplants Correctly: A Beginner’s Guide',
+    youtubeId: 'L0ESDdkQwbs',
     category: 'Watering',
-    duration: '08:20',
-    thumbnail: 'https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?q=80&w=800&auto=format&fit=crop',
-    desc: 'Stop overwatering! Learn how to check soil moisture and water like a pro.'
+    desc: 'Six dos and don’ts for watering, since overwatering is the number one killer of indoor plants.'
   },
   {
     id: 'v3',
-    title: 'How to Propagate Monstera & Pothos',
-    channel: 'Plants with Krystal',
-    youtubeId: 'w6HqT0jO2w8',
+    title: 'How to Grow a Monstera Plant from a Cutting',
+    youtubeId: 'hWlS52cjNlk',
     category: 'Propagation',
-    duration: '15:10',
-    thumbnail: 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?q=80&w=800&auto=format&fit=crop',
-    desc: 'Multiply your plant collection for free by propagating cuttings in water.'
+    desc: 'Root a cutting in water, then move it to soil, with simple step-by-step instructions.'
   },
   {
     id: 'v4',
-    title: 'Fiddle Leaf Fig Care & Pruning',
-    channel: 'Planterina',
-    youtubeId: 'V4p6fX3gZ9M',
+    title: 'How to Prune a Fiddle Leaf Fig',
+    youtubeId: '6zb3PJLTzE4',
     category: 'Care',
-    duration: '10:05',
-    thumbnail: 'https://images.unsplash.com/photo-1545241047-6083a3684587?q=80&w=800&auto=format&fit=crop',
-    desc: 'How to keep your Fiddle Leaf Fig from dropping leaves and encourage new growth.'
+    desc: 'Two pruning methods and the very different results each one gives.'
   },
   {
     id: 'v5',
-    title: '5 Low Light Plants That Thrive',
-    channel: 'Epic Gardening',
-    youtubeId: 'B5c6dE7fG8h',
+    title: '10 Best Low Light Indoor Plants',
+    youtubeId: 'CGW96rN6CM0',
     category: 'Beginner',
-    duration: '06:30',
-    thumbnail: 'https://images.unsplash.com/photo-1509423350716-97f2360af2e4?q=80&w=800&auto=format&fit=crop',
-    desc: 'Beautiful plants that don\'t need a bright, sunny window to survive.'
+    desc: 'Houseplants that cope with dark apartments and rooms without much sun.'
   },
   {
     id: 'v6',
-    title: 'How to Make Your Own Potting Soil',
-    channel: 'Garden Answer',
-    youtubeId: 'K7j8hG9fD6s',
+    title: 'DIY Soil Mix for Indoor Plants',
+    youtubeId: 'xyasIDQuJvg',
     category: 'Care',
-    duration: '14:15',
-    thumbnail: 'https://images.unsplash.com/photo-1416879598555-220b45283af4?q=80&w=800&auto=format&fit=crop',
-    desc: 'The perfect soil mix for indoor plants to prevent root rot and retain moisture.'
+    desc: 'An easy general-purpose potting mix, with tweaks for philodendron, monstera and succulents.'
   }
 ];
 
 const CATEGORIES = ['All', 'Beginner', 'Watering', 'Propagation', 'Care'];
 
 export default function Videos() {
+  const theme = useTheme();
   const [activeCategory, setActiveCategory] = useState('All');
   const [playingVideo, setPlayingVideo] = useState(null);
 
   // Filter videos based on selected category
-  const filteredVideos = activeCategory === 'All' 
-    ? VIDEO_DATA 
+  const filteredVideos = activeCategory === 'All'
+    ? VIDEO_DATA
     : VIDEO_DATA.filter(v => v.category === activeCategory);
 
   const handlePlay = (youtubeId) => {
@@ -84,60 +73,52 @@ export default function Videos() {
   };
 
   return (
-    <Box sx={{ maxWidth: 1240, mx: 'auto', px: { xs: 1, sm: 2 }, pb: 8 }} data-aos="fade-up">
-      
-      {/* Page Header */}
-      <Box sx={{ 
-        mb: 3.5, 
-        p: { xs: 3, md: 4.5 }, 
-        borderRadius: 4, 
-        backgroundImage: 'linear-gradient(95deg, rgba(20, 42, 31, 0.92) 0%, rgba(20, 42, 31, 0.65) 55%, rgba(20, 42, 31, 0.35) 100%), url("https://images.unsplash.com/photo-1470058869958-2a77ade41c02?q=80&w=2070&auto=format&fit=crop")',
+    <Box sx={{ maxWidth: 1240, mx: 'auto', pb: 8 }} data-aos="fade-up">
+
+      {/* Hero Header */}
+      <Box sx={{
+        mb: 4,
+        p: { xs: 3, md: 5 },
+        borderRadius: '32px',
+        position: 'relative',
+        overflow: 'hidden',
+        minHeight: { xs: 220, md: 280 },
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'flex-end',
+        backgroundImage: 'linear-gradient(100deg, rgba(18,36,28,0.92) 0%, rgba(18,36,28,0.55) 55%, rgba(18,36,28,0.1) 100%), url("https://images.unsplash.com/photo-1470058869958-2a77ade41c02?q=80&w=2070&auto=format&fit=crop")',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         color: 'white',
-        border: '1px solid',
-        borderColor: 'divider'
       }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={2} sx={{ mb: 1.5 }}>
-          <Avatar 
-            sx={{ 
-              bgcolor: 'error.main', 
-              width: 52, 
-              height: 52, 
-              borderRadius: 3,
-              boxShadow: '0 6px 18px rgba(0,0,0,0.3)'
-            }}
-          >
-            <OndemandVideo fontSize="medium" />
-          </Avatar>
-          <Box>
-            <Typography variant="overline" sx={{ letterSpacing: 1.2, fontWeight: 700, opacity: 0.85, display: 'block', lineHeight: 1.2 }}>
-              Curated Tutorials
-            </Typography>
-            <Typography variant="h4" fontWeight={700} sx={{ letterSpacing: '-0.4px', lineHeight: 1.2 }}>
-              Video Guides
-            </Typography>
+        <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2 }}>
+          <Box sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: sun, color: moss, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+            <OndemandVideo fontSize="small" />
           </Box>
+          <Typography fontWeight={700} variant="h6">Plantora · Curated Tutorials</Typography>
         </Stack>
-        <Typography variant="body2" sx={{ opacity: 0.9, maxWidth: 600, lineHeight: 1.65 }}>
+        <Typography variant="h3" fontWeight={800} sx={{ lineHeight: 1.05, fontSize: { xs: '2rem', md: '2.8rem' }, mb: 1.5 }}>
+          Video Guides
+        </Typography>
+        <Typography variant="body1" sx={{ opacity: 0.85, maxWidth: 600, lineHeight: 1.6 }}>
           Watch the best YouTube tutorials on watering, propagating, and keeping your plants alive.
         </Typography>
       </Box>
 
       {/* Category Filters & Count */}
-      <Box sx={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center', 
-        flexWrap: 'wrap', 
-        gap: 2, 
-        mb: 3.5 
+      <Box sx={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 2,
+        mb: 4
       }}>
-        <Stack direction="row" spacing={1.25} useFlexGap flexWrap="wrap">
+        <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
           {CATEGORIES.map((cat) => {
             const isSelected = activeCategory === cat;
             return (
-              <Chip 
+              <Chip
                 key={cat}
                 label={cat}
                 clickable
@@ -145,32 +126,35 @@ export default function Videos() {
                   setActiveCategory(cat);
                   setPlayingVideo(null); // Stop playing video when changing category
                 }}
-                color={isSelected ? 'primary' : 'default'}
-                variant={isSelected ? 'filled' : 'outlined'}
-                sx={{ 
-                  fontWeight: 600, 
-                  px: 1.5, 
-                  py: 2.1, 
-                  fontSize: '0.875rem', 
-                  borderRadius: 2.5,
-                  borderColor: isSelected ? 'primary.main' : 'divider',
-                  bgcolor: isSelected ? 'primary.main' : 'background.paper',
-                  transition: 'all 0.2s ease'
+                sx={{
+                  fontWeight: 700,
+                  px: 1.5,
+                  py: 2.2,
+                  fontSize: '0.9rem',
+                  borderRadius: '999px',
+                  bgcolor: isSelected ? sun : 'background.paper',
+                  color: isSelected ? moss : 'text.secondary',
+                  border: '1px solid',
+                  borderColor: isSelected ? sun : 'divider',
+                  transition: 'all 0.2s ease',
+                  '&:hover': {
+                    bgcolor: isSelected ? '#e6bb35' : 'action.hover'
+                  }
                 }}
               />
             );
           })}
         </Stack>
 
-        <Typography variant="body2" color="text.secondary" fontWeight={500}>
+        <Typography variant="body2" color="text.secondary" fontWeight={600}>
           Showing {filteredVideos.length} {filteredVideos.length === 1 ? 'guide' : 'guides'}
         </Typography>
       </Box>
 
       {/* Strict 3-Column Aligned Grid */}
-      <Box sx={{ 
-        display: 'grid', 
-        gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, 
+      <Box sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
         gap: 3,
         alignItems: 'stretch'
       }}>
@@ -178,36 +162,36 @@ export default function Videos() {
           const isPlaying = playingVideo === video.youtubeId;
 
           return (
-            <Card 
+            <Card
               key={video.id}
-              elevation={0} 
-              sx={{ 
-                borderRadius: 4, 
-                overflow: 'hidden', 
-                border: '1px solid', 
+              elevation={0}
+              sx={{
+                borderRadius: '28px',
+                overflow: 'hidden',
+                border: '1px solid',
                 borderColor: isPlaying ? 'primary.main' : 'divider',
                 bgcolor: 'background.paper',
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
                 transition: 'transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease',
-                '&:hover': { 
-                  transform: 'translateY(-4px)', 
-                  boxShadow: '0 14px 28px rgba(36, 75, 56, 0.08)',
+                '&:hover': {
+                  transform: 'translateY(-4px)',
+                  boxShadow: '0 14px 28px rgba(18,36,28,0.10)',
                   borderColor: 'primary.light',
                   '& .video-thumb-img': { transform: 'scale(1.04)' }
                 }
               }}
             >
-              
+
               {/* Video Player / Thumbnail */}
-              <Box sx={{ position: 'relative', height: 210, bgcolor: '#142A1F', overflow: 'hidden', flexShrink: 0 }}>
+              <Box sx={{ position: 'relative', height: 210, bgcolor: moss, overflow: 'hidden', flexShrink: 0 }}>
                 {isPlaying ? (
                   <Box
                     component="iframe"
                     width="100%"
                     height="100%"
-                    src={`https://www.youtube.com/embed/${video.youtubeId}?autoplay=1`}
+                    src={`https://www.youtube.com/embed/${video.youtubeId}?autoplay=1&rel=0`}
                     title={video.title}
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -218,19 +202,20 @@ export default function Videos() {
                   <>
                     <CardMedia
                       component="img"
-                      image={video.thumbnail}
+                      image={`https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`}
                       alt={video.title}
+                      loading="lazy"
                       className="video-thumb-img"
-                      sx={{ 
-                        width: '100%', 
-                        height: '100%', 
-                        objectFit: 'cover', 
+                      sx={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
                         objectPosition: 'center',
                         transition: 'transform 0.4s ease'
                       }}
                     />
                     {/* Play Button Overlay */}
-                    <Box 
+                    <Box
                       role="button"
                       tabIndex={0}
                       aria-label={`Play ${video.title}`}
@@ -248,17 +233,18 @@ export default function Videos() {
                         alignItems: 'center',
                         justifyContent: 'center',
                         cursor: 'pointer',
-                        bgcolor: 'rgba(0, 0, 0, 0.28)',
+                        bgcolor: 'rgba(0, 0, 0, 0.25)',
                         transition: 'background-color 0.25s ease',
-                        '&:hover': { bgcolor: 'rgba(0, 0, 0, 0.44)' }
+                        '&:hover': { bgcolor: 'rgba(0, 0, 0, 0.45)' }
                       }}
                     >
-                      <Avatar 
-                        sx={{ 
-                          bgcolor: 'error.main', 
-                          width: 58, 
-                          height: 58, 
-                          boxShadow: '0 6px 18px rgba(0, 0, 0, 0.35)',
+                      <Avatar
+                        sx={{
+                          bgcolor: sun,
+                          color: moss,
+                          width: 60,
+                          height: 60,
+                          boxShadow: '0 6px 18px rgba(0, 0, 0, 0.4)',
                           transition: 'transform 0.2s ease',
                           '.MuiBox-root:hover &': { transform: 'scale(1.08)' }
                         }}
@@ -267,52 +253,58 @@ export default function Videos() {
                       </Avatar>
                     </Box>
 
-                    {/* Duration Pill */}
-                    <Box 
-                      sx={{ 
-                        position: 'absolute', 
-                        bottom: 12, 
-                        right: 12, 
-                        bgcolor: 'rgba(15, 23, 19, 0.85)', 
-                        backdropFilter: 'blur(4px)',
-                        color: 'white', 
-                        px: 1.1, 
-                        py: 0.4, 
-                        borderRadius: 1.5,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.5
-                      }}
-                    >
-                      <AccessTime sx={{ fontSize: 13, opacity: 0.9 }} />
-                      <Typography variant="caption" fontWeight={600} sx={{ lineHeight: 1 }}>
-                        {video.duration}
-                      </Typography>
-                    </Box>
+                    {/* Duration Pill (only if a duration is provided) */}
+                    {video.duration && (
+                      <Box
+                        sx={{
+                          position: 'absolute',
+                          bottom: 12,
+                          right: 12,
+                          bgcolor: 'rgba(18,36,28,0.85)',
+                          backdropFilter: 'blur(4px)',
+                          color: 'white',
+                          px: 1.25,
+                          py: 0.5,
+                          borderRadius: '8px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 0.5
+                        }}
+                      >
+                        <AccessTime sx={{ fontSize: 13, opacity: 0.9 }} />
+                        <Typography variant="caption" fontWeight={700} sx={{ lineHeight: 1 }}>
+                          {video.duration}
+                        </Typography>
+                      </Box>
+                    )}
                   </>
                 )}
               </Box>
 
               {/* Video Info */}
-              <CardContent sx={{ flex: 1, p: 2.75, display: 'flex', flexDirection: 'column' }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 1.25, minHeight: 24 }}>
-                  <Chip 
-                    label={video.category} 
-                    size="small" 
-                    color="primary" 
-                    variant="outlined" 
-                    sx={{ fontWeight: 600, borderRadius: 1.5, height: 24 }} 
+              <CardContent sx={{ flex: 1, p: 3, display: 'flex', flexDirection: 'column' }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 1.5, minHeight: 24 }}>
+                  <Chip
+                    label={video.category}
+                    size="small"
+                    sx={{ 
+                      fontWeight: 700, 
+                      borderRadius: '8px', 
+                      height: 24,
+                      bgcolor: alpha(theme.palette.primary.main, 0.1),
+                      color: 'primary.main'
+                    }}
                   />
                   {isPlaying && (
-                    <Typography 
-                      variant="caption" 
-                      fontWeight={700} 
+                    <Typography
+                      variant="caption"
+                      fontWeight={700}
                       color="primary.main"
-                      sx={{ 
-                        bgcolor: (t) => alpha(t.palette.primary.main, 0.1), 
-                        px: 1, 
-                        py: 0.25, 
-                        borderRadius: 1 
+                      sx={{
+                        bgcolor: alpha(theme.palette.primary.main, 0.1),
+                        px: 1,
+                        py: 0.4,
+                        borderRadius: '6px'
                       }}
                     >
                       Now Playing
@@ -320,30 +312,47 @@ export default function Videos() {
                   )}
                 </Box>
 
-                <Typography 
-                  variant="h6" 
-                  fontWeight={700} 
-                  sx={{ lineHeight: 1.35, mb: 0.75, color: 'text.primary' }}
+                <Typography
+                  variant="h6"
+                  fontWeight={700}
+                  sx={{ lineHeight: 1.35, mb: 1, color: 'text.primary' }}
                 >
                   {video.title}
                 </Typography>
 
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.75 }}>
-                  <LiveTv sx={{ fontSize: 15, color: 'text.secondary' }} />
-                  <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                    {video.channel}
-                  </Typography>
-                </Box>
+                {/* Channel (only if a channel is provided) */}
+                {video.channel && (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.75 }}>
+                    <LiveTv sx={{ fontSize: 15, color: 'text.secondary' }} />
+                    <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                      {video.channel}
+                    </Typography>
+                  </Box>
+                )}
 
-                <Divider sx={{ mb: 1.5 }} />
+                <Divider sx={{ mb: 2, mt: video.channel ? 0 : 1, borderStyle: 'dashed' }} />
 
-                <Typography 
-                  variant="body2" 
-                  color="text.secondary" 
-                  sx={{ flex: 1, lineHeight: 1.65 }}
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ flex: 1, lineHeight: 1.65, fontWeight: 500 }}
                 >
                   {video.desc}
                 </Typography>
+
+                {/* Fallback in case the uploader has disabled embedding */}
+                <Link
+                  href={`https://www.youtube.com/watch?v=${video.youtubeId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  underline="hover"
+                  variant="caption"
+                  fontWeight={700}
+                  sx={{ mt: 2, display: 'inline-flex', alignItems: 'center', gap: 0.5, alignSelf: 'flex-start', color: 'primary.main' }}
+                >
+                  Watch on YouTube
+                  <OpenInNew sx={{ fontSize: 14 }} />
+                </Link>
               </CardContent>
             </Card>
           );

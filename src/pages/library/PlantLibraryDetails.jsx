@@ -1,15 +1,20 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
-  Box, Typography, Grid, Button, Card, CardContent, Chip, Divider, 
-  CircularProgress, Alert, Stack, Snackbar
+  Box, Typography, Button, Card, CardContent, Chip, 
+  CircularProgress, Alert, Stack, Snackbar, alpha, useTheme
 } from '@mui/material';
 import { 
   ArrowBack, WbSunny, WaterDrop, Spa, Thermostat, Opacity, Add
 } from '@mui/icons-material';
 import { usePlants } from '../../context/PlantContext';
 
+/* ---------- Palette (matching your other pages) ---------- */
+const moss = '#1F3A2E';
+const sun = '#F0C84B';
+
 export default function PlantLibraryDetails() {
+  const theme = useTheme();
   const { id } = useParams();
   const navigate = useNavigate();
   const { library, plants, addPlant } = usePlants();
@@ -67,80 +72,184 @@ export default function PlantLibraryDetails() {
   };
 
   if (loading) return <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}><CircularProgress /></Box>;
-  if (!plant) return <Alert severity="error">Plant not found in library.</Alert>;
+  if (!plant) return <Alert severity="error" sx={{ borderRadius: '12px' }}>Plant not found in library.</Alert>;
 
   return (
-    <Box data-aos="fade-in">
-      <Box sx={{ mb: 3 }}>
-        <Button variant="outlined" color="inherit" startIcon={<ArrowBack />} onClick={() => navigate('/library')} sx={{ borderRadius: 2 }}>
-          Back to Library
+    <Box data-aos="fade-in" sx={{ maxWidth: 1100, mx: 'auto', pb: 8 }}>
+      
+      {/* Header */}
+      <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 4 }}>
+        <Button 
+          variant="outlined" 
+          color="inherit" 
+          onClick={() => navigate('/library')} 
+          sx={{ 
+            minWidth: 0, 
+            p: 1.25, 
+            borderRadius: '14px', 
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
+            '&:hover': { bgcolor: 'action.hover' }
+          }}
+        >
+          <ArrowBack fontSize="small" />
         </Button>
-      </Box>
+        <Box>
+          <Typography variant="h4" fontWeight={800} color="text.primary" sx={{ letterSpacing: '-0.5px' }}>
+            Plant Details
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Learn more about this species before adding it to your collection.
+          </Typography>
+        </Box>
+      </Stack>
 
-      <Grid container spacing={4}>
-        <Grid item xs={12} md={6}>
-          <Card elevation={0} sx={{ borderRadius: 4, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
-            <Box component="img" src={plant.image} alt={plant.commonName} sx={{ width: '100%', height: 400, objectFit: 'cover' }} />
-            <CardContent sx={{ p: 3 }}>
-              <Typography variant="h3" fontWeight={700} color="primary.dark" gutterBottom>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.1fr 1fr' }, gap: 3, alignItems: 'stretch' }}>
+        
+        {/* Left Column: Image & Main Info */}
+        <Card 
+          elevation={0} 
+          sx={{ 
+            borderRadius: '28px', 
+            overflow: 'hidden', 
+            border: '1px solid', 
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
+            display: 'flex',
+            flexDirection: 'column'
+          }}
+        >
+          <Box sx={{ position: 'relative', height: { xs: 300, md: 420 }, width: '100%' }}>
+            <Box 
+              component="img" 
+              src={plant.image} 
+              alt={plant.commonName} 
+              sx={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+            />
+            <Box 
+              sx={{ 
+                position: 'absolute', inset: 0, 
+                background: 'linear-gradient(to top, rgba(18,36,28,0.85) 0%, rgba(18,36,28,0) 50%)' 
+              }} 
+            />
+            <Box sx={{ position: 'absolute', bottom: 24, left: 24, right: 24, color: '#fff' }}>
+              <Stack direction="row" spacing={1} mb={1.5}>
+                <Chip label={plant.category} size="small" sx={{ bgcolor: sun, color: moss, fontWeight: 700 }} />
+                <Chip 
+                  label={`Difficulty: ${plant.difficulty}`} 
+                  size="small"
+                  sx={{ 
+                    bgcolor: 'rgba(255,255,255,0.18)', 
+                    color: '#fff', 
+                    fontWeight: 600,
+                    backdropFilter: 'blur(4px)'
+                  }} 
+                />
+              </Stack>
+              <Typography variant="h3" fontWeight={800} sx={{ lineHeight: 1.1, mb: 0.5 }}>
                 {plant.commonName}
               </Typography>
-              <Typography variant="h6" color="text.secondary" sx={{ fontStyle: 'italic', mb: 2 }}>
+              <Typography variant="h6" sx={{ fontStyle: 'italic', opacity: 0.85, fontWeight: 400 }}>
                 {plant.scientificName}
               </Typography>
-              
-              <Stack direction="row" spacing={2} mb={3}>
-                <Chip label={plant.category} color="primary" />
-                <Chip label={`Difficulty: ${plant.difficulty}`} color={plant.difficulty === 'Easy' ? 'success' : plant.difficulty === 'Medium' ? 'warning' : 'error'} />
-              </Stack>
+            </Box>
+          </Box>
+          
+          <CardContent sx={{ p: { xs: 3, md: 4 } }}>
+            <Typography variant="overline" color="text.secondary" fontWeight={700} sx={{ letterSpacing: 1 }}>
+              About this plant
+            </Typography>
+            <Typography variant="body1" color="text.primary" sx={{ lineHeight: 1.75, mt: 1, fontWeight: 500 }}>
+              {plant.description}
+            </Typography>
+          </CardContent>
+        </Card>
 
-              <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                {plant.description}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-
-        <Grid item xs={12} md={6}>
-          <Card elevation={0} sx={{ borderRadius: 4, p: 4, mb: 4, border: '1px solid', borderColor: 'divider' }}>
-            <Typography variant="h5" fontWeight={600} mb={3}>Plant Specifications</Typography>
+        {/* Right Column: Specs & Action */}
+        <Stack spacing={3}>
+          <Card 
+            elevation={0} 
+            sx={{ 
+              borderRadius: '28px', 
+              p: { xs: 3, md: 4 }, 
+              border: '1px solid', 
+              borderColor: 'divider',
+              bgcolor: 'background.paper'
+            }}
+          >
+            <Typography variant="h6" fontWeight={700} mb={3}>Plant Specifications</Typography>
             
-            <Grid container spacing={3}>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Sunlight</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <WbSunny color="warning" /> <Typography variant="body1">{plant.sunlight}</Typography>
+            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+              {[
+                { label: 'Sunlight', val: plant.sunlight, icon: <WbSunny />, color: 'warning' },
+                { label: 'Watering', val: plant.watering, icon: <WaterDrop />, color: 'info' },
+                { label: 'Humidity', val: plant.humidity || 'Medium', icon: <Opacity />, color: 'primary' },
+                { label: 'Temperature', val: plant.temperature || '18-24°C', icon: <Thermostat />, color: 'error' },
+              ].map((spec, i) => (
+                <Box 
+                  key={i} 
+                  sx={{ 
+                    p: 2, 
+                    borderRadius: '16px', 
+                    bgcolor: (t) => t.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : alpha(theme.palette.action.hover, 0.5),
+                    border: '1px solid',
+                    borderColor: 'divider'
+                  }}
+                >
+                  <Typography variant="caption" color="text.secondary" fontWeight={600} display="block" mb={1}>
+                    {spec.label}
+                  </Typography>
+                  <Stack direction="row" alignItems="center" spacing={1}>
+                    <Box sx={{ color: `${spec.color}.main`, display: 'flex' }}>{spec.icon}</Box>
+                    <Typography variant="body2" fontWeight={700}>{spec.val}</Typography>
+                  </Stack>
                 </Box>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Watering</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <WaterDrop color="info" /> <Typography variant="body1">{plant.watering}</Typography>
-                </Box>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Humidity</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Opacity color="action" /> <Typography variant="body1">{plant.humidity || 'Medium'}</Typography>
-                </Box>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Temperature</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Thermostat color="error" /> <Typography variant="body1">{plant.temperature || '18-24°C'}</Typography>
-                </Box>
-              </Grid>
-              <Grid item xs={12}>
-                <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Soil</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Spa color="success" /> <Typography variant="body1">{plant.soil || 'Standard potting mix'}</Typography>
-                </Box>
-              </Grid>
-            </Grid>
+              ))}
+              
+              <Box 
+                sx={{ 
+                  gridColumn: '1 / -1', 
+                  p: 2, 
+                  borderRadius: '16px', 
+                  bgcolor: (t) => t.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : alpha(theme.palette.action.hover, 0.5),
+                  border: '1px solid',
+                  borderColor: 'divider'
+                }}
+              >
+                <Typography variant="caption" color="text.secondary" fontWeight={600} display="block" mb={1}>
+                  Soil
+                </Typography>
+                <Stack direction="row" alignItems="center" spacing={1}>
+                  <Spa color="success" />
+                  <Typography variant="body2" fontWeight={700}>{plant.soil || 'Standard potting mix'}</Typography>
+                </Stack>
+              </Box>
+            </Box>
           </Card>
 
-          <Card elevation={0} sx={{ borderRadius: 4, p: 4, border: '1px solid', borderColor: 'divider', textAlign: 'center' }}>
-            <Typography variant="h6" fontWeight={600} mb={2}>Ready to grow this?</Typography>
+          <Card 
+            elevation={0} 
+            sx={{ 
+              borderRadius: '28px', 
+              p: { xs: 3, md: 4 }, 
+              border: '1px solid', 
+              borderColor: 'divider', 
+              bgcolor: (t) => alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.1 : 0.04),
+              textAlign: 'center',
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: 'center'
+            }}
+          >
+            <Box sx={{ width: 64, height: 64, borderRadius: '50%', bgcolor: alpha(sun, 0.2), color: moss, display: 'grid', placeItems: 'center', mb: 2 }}>
+              <Spa fontSize="large" />
+            </Box>
+            <Typography variant="h6" fontWeight={800} mb={1}>Ready to grow this?</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 3, maxWidth: 280 }}>
+              Add {plant.commonName} to your indoor jungle and we'll remind you when it needs care.
+            </Typography>
             <Button 
               variant="contained" 
               size="large" 
@@ -148,13 +257,22 @@ export default function PlantLibraryDetails() {
               startIcon={<Add />}
               onClick={handleAddToMyPlants}
               disabled={saving}
-              sx={{ borderRadius: 2, py: 1.5, fontSize: '1.1rem' }}
+              sx={{ 
+                borderRadius: '999px', 
+                py: 1.5, 
+                fontSize: '1rem',
+                fontWeight: 700,
+                bgcolor: sun,
+                color: moss,
+                boxShadow: 'none',
+                '&:hover': { bgcolor: '#e6bb35', boxShadow: 'none' }
+              }}
             >
               {saving ? 'Adding...' : 'Add to My Plants'}
             </Button>
           </Card>
-        </Grid>
-      </Grid>
+        </Stack>
+      </Box>
 
       <Snackbar 
         open={snack.open} 
@@ -162,7 +280,7 @@ export default function PlantLibraryDetails() {
         onClose={() => setSnack({ ...snack, open: false })} 
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       >
-        <Alert severity={snack.severity} sx={{ borderRadius: 2, fontWeight: 500 }}>
+        <Alert severity={snack.severity} sx={{ borderRadius: '12px', fontWeight: 600, boxShadow: '0 8px 24px rgba(0,0,0,0.2)' }}>
           {snack.message}
         </Alert>
       </Snackbar>

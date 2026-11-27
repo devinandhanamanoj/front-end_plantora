@@ -10,71 +10,67 @@ import { useReports } from '../context/ReportContext';
 import { useNavigate } from 'react-router-dom';
 import { useMemo, useRef } from 'react';
 import { PieChart, Pie, Cell, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
+import { useTheme } from '@mui/material/styles';               // 🔧
 import { TIPS_DATA } from '../data/tipsData';
 
-/* ---------- Design tokens ---------- */
-const C = {
-  primary: '#1E5A3C',      // brand green
-  primaryDark: '#143D29',
-  accent: '#2F7D55',
-  tint: '#EAF3EE',         // light green tint
-  surface: '#FFFFFF',
-  canvas: '#F5F7F6',       // neutral soft grey
-  border: '#E3E8E5',
-  ink: '#16211B',          // headings
-  text: '#4A5750',         // body
-  subtle: '#7B8780',       // captions
-  onImage: '#F3F7F4',      // light text over photos
-  onImageSoft: 'rgba(243,247,244,0.82)',
-};
+/* ---------- Design tokens (theme-aware) ---------- */
+// 🔧 All text/surface/border colors now come from MUI theme tokens,
+// so they flip automatically in dark mode.
 const RADIUS = '12px';
 const RADIUS_LG = '16px';
-const SHADOW = '0 1px 2px rgba(16,32,24,0.04)';
-const SHADOW_HOVER = '0 8px 24px rgba(16,32,24,0.10)';
 const GAP = { xs: 5, md: 7 };
 
-const card = {
-  borderRadius: RADIUS,
-  border: `1px solid ${C.border}`,
-  bgcolor: C.surface,
-  boxShadow: SHADOW,
+// 🔧 Only colors that are ALWAYS on top of dark photos stay hardcoded.
+const C = {
+  onImage: '#F3F7F4',
+  onImageSoft: 'rgba(243,247,244,0.82)',
 };
-
-const lift = {
-  transition: 'transform .2s ease, box-shadow .2s ease, border-color .2s ease',
-  '&:hover': { transform: 'translateY(-3px)', boxShadow: SHADOW_HOVER, borderColor: '#CBD5CF' },
-};
-
-const pillBtn = {
-  textTransform: 'none', fontWeight: 600, borderRadius: '999px', boxShadow: 'none',
-  '&:hover': { boxShadow: 'none' },
-};
-
-/* ---------- Section header: always left aligned ---------- */
-function SectionHeader({ title, subtitle, action }) {
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 2, mb: 3, flexWrap: 'wrap' }}>
-      <Box sx={{ maxWidth: 620 }}>
-        <Typography component="h2" sx={{ fontSize: { xs: '1.3rem', md: '1.5rem' }, fontWeight: 700, color: C.ink, letterSpacing: '-0.01em', lineHeight: 1.25 }}>
-          {title}
-        </Typography>
-        {subtitle && (
-          <Typography sx={{ mt: 0.5, fontSize: '0.9rem', color: C.text, lineHeight: 1.6 }}>
-            {subtitle}
-          </Typography>
-        )}
-      </Box>
-      {action}
-    </Box>
-  );
-}
 
 export default function Dashboard() {
+  const theme = useTheme();                                     // 🔧
   const { plants, loading: plantsLoading, error: plantsError } = usePlants();
   const { tasks, loading: tasksLoading, error: tasksError } = useTasks();
   const { reports } = useReports();
   const navigate = useNavigate();
   const carouselRef = useRef(null);
+
+  // 🔧 Theme-aware tokens used throughout the file
+  const T = {
+    ink: theme.palette.text.primary,
+    text: theme.palette.text.secondary,
+    subtle: theme.palette.text.disabled,
+    surface: theme.palette.background.paper,
+    canvas: theme.palette.action.hover,
+    border: theme.palette.divider,
+    primary: theme.palette.primary.main,
+    primaryDark: theme.palette.primary.dark,
+    tint: theme.palette.action.selected,
+  };
+
+  const card = {
+    borderRadius: RADIUS,
+    border: `1px solid ${T.border}`,
+    bgcolor: T.surface,
+    boxShadow: theme.palette.mode === 'dark'
+      ? '0 1px 2px rgba(0,0,0,0.4)'
+      : '0 1px 2px rgba(16,32,24,0.04)',
+  };
+
+  const lift = {
+    transition: 'transform .2s ease, box-shadow .2s ease, border-color .2s ease',
+    '&:hover': {
+      transform: 'translateY(-3px)',
+      boxShadow: theme.palette.mode === 'dark'
+        ? '0 8px 24px rgba(0,0,0,0.5)'
+        : '0 8px 24px rgba(16,32,24,0.10)',
+      borderColor: theme.palette.mode === 'dark' ? '#3A4A40' : '#CBD5CF',
+    },
+  };
+
+  const pillBtn = {
+    textTransform: 'none', fontWeight: 600, borderRadius: '999px', boxShadow: 'none',
+    '&:hover': { boxShadow: 'none' },
+  };
 
   const stats = useMemo(() => {
     if (!plants || !tasks) return null;
@@ -91,13 +87,13 @@ export default function Dashboard() {
     const todaysTasks = tasks.filter(t => t.dueDate === todayStr && t.status !== 'Completed');
 
     const chartData = [
-      { name: 'Pending', value: pendingTasksCount, color: '#477653' },
-      { name: 'Completed', value: tasks.filter(t => t.status === 'Completed').length, color: '#A8BE9B' },
-      { name: 'Overdue', value: tasks.filter(t => t.dueDate < todayStr && t.status !== 'Completed').length, color: '#EF4444' }
+      { name: 'Pending', value: pendingTasksCount, color: theme.palette.success.main },
+      { name: 'Completed', value: tasks.filter(t => t.status === 'Completed').length, color: theme.palette.success.light },
+      { name: 'Overdue', value: tasks.filter(t => t.dueDate < todayStr && t.status !== 'Completed').length, color: theme.palette.error.main },
     ];
 
     return { totalPlants, healthyPlants, needsAttention, pendingTasksCount, recentlyAdded, todaysTasks, chartData, recentReports };
-  }, [plants, tasks, reports]);
+  }, [plants, tasks, reports, theme]);                        // 🔧 added theme dep
 
   const scrollCarousel = (direction) => {
     if (carouselRef.current) {
@@ -109,6 +105,25 @@ export default function Dashboard() {
   if (plantsError || tasksError || !stats) return <Alert severity="error">Failed to load dashboard.</Alert>;
 
   const totalTasks = stats.chartData.reduce((sum, d) => sum + d.value, 0);
+
+  /* ---------- Section header: always left aligned ---------- */
+  function SectionHeader({ title, subtitle, action }) {
+    return (
+      <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 2, mb: 3, flexWrap: 'wrap' }}>
+        <Box sx={{ maxWidth: 620 }}>
+          <Typography component="h2" sx={{ fontSize: { xs: '1.3rem', md: '1.5rem' }, fontWeight: 700, color: T.ink, letterSpacing: '-0.01em', lineHeight: 1.25 }}>
+            {title}
+          </Typography>
+          {subtitle && (
+            <Typography sx={{ mt: 0.5, fontSize: '0.9rem', color: T.text, lineHeight: 1.6 }}>
+              {subtitle}
+            </Typography>
+          )}
+        </Box>
+        {action}
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ maxWidth: 1160, mx: 'auto', width: '100%' }} data-aos="fade-up">
@@ -139,7 +154,7 @@ export default function Dashboard() {
           </Box>
           <Button
             variant="contained" startIcon={<Add />} onClick={() => navigate('/plants/add')}
-            sx={{ ...pillBtn, flexShrink: 0, px: 3, py: 1.1, fontSize: '0.9rem', bgcolor: C.onImage, color: C.primaryDark, '&:hover': { bgcolor: '#FFFFFF', boxShadow: 'none' } }}
+            sx={{ ...pillBtn, flexShrink: 0, px: 3, py: 1.1, fontSize: '0.9rem', bgcolor: C.onImage, color: T.primaryDark, '&:hover': { bgcolor: '#FFFFFF', boxShadow: 'none' } }}
           >
             Add New Plant
           </Button>
@@ -151,32 +166,31 @@ export default function Dashboard() {
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 7fr) minmax(0, 5fr)' }, gap: 2, mb: 2, alignItems: 'stretch' }}>
           <Box>
             <SectionHeader title="Your Garden at a Glance" subtitle="A quick summary of your plants and care tasks." />
-            {/* Stat cards: 2 x 2, equal height, icon left / value right */}
             <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 2 }}>
-          {[
-            { icon: <LocalFlorist />, label: 'Total Plants', val: stats.totalPlants, color: C.primary, bg: C.tint },
-            { icon: <CheckCircle />, label: 'Healthy', val: stats.healthyPlants, color: '#2E7D32', bg: '#E7F4E8' },
-            { icon: <WaterDrop />, label: 'Pending Tasks', val: stats.pendingTasksCount, color: '#0B6FA4', bg: '#E5F1F8' },
-            { icon: <WarningAmber />, label: 'Needs Attention', val: stats.needsAttention, color: '#B26A00', bg: '#FDF1DC' },
-          ].map((stat) => (
-            <Box key={stat.label} sx={{ display: 'flex' }}>
-              <Card elevation={0} sx={{ ...card, width: '100%', px: 2.5, py: 2.25, display: 'flex', alignItems: 'center', gap: 2 }}>
-                <Avatar variant="rounded" sx={{ bgcolor: stat.bg, color: stat.color, width: 44, height: 44, borderRadius: '10px', flexShrink: 0 }}>
-                  {stat.icon}
-                </Avatar>
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: '1.6rem', fontWeight: 700, color: C.ink, lineHeight: 1.1 }}>{stat.val}</Typography>
-                  <Typography noWrap sx={{ fontSize: '0.8rem', fontWeight: 500, color: C.subtle, mt: 0.25 }}>{stat.label}</Typography>
+              {[
+                // 🔧 icon bg/color now from theme palette → works in both modes
+                { icon: <LocalFlorist />, label: 'Total Plants', val: stats.totalPlants, color: theme.palette.primary.main, bg: theme.palette.primary.light },
+                { icon: <CheckCircle />, label: 'Healthy', val: stats.healthyPlants, color: theme.palette.success.dark, bg: theme.palette.success.light },
+                { icon: <WaterDrop />, label: 'Pending Tasks', val: stats.pendingTasksCount, color: theme.palette.info.dark, bg: theme.palette.info.light },
+                { icon: <WarningAmber />, label: 'Needs Attention', val: stats.needsAttention, color: theme.palette.warning.dark, bg: theme.palette.warning.light },
+              ].map((stat) => (
+                <Box key={stat.label} sx={{ display: 'flex' }}>
+                  <Card elevation={0} sx={{ ...card, width: '100%', px: 2.5, py: 2.25, display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Avatar variant="rounded" sx={{ bgcolor: stat.bg, color: stat.color, width: 44, height: 44, borderRadius: '10px', flexShrink: 0 }}>
+                      {stat.icon}
+                    </Avatar>
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography sx={{ fontSize: '1.6rem', fontWeight: 700, color: T.ink, lineHeight: 1.1 }}>{stat.val}</Typography>
+                      <Typography noWrap sx={{ fontSize: '0.8rem', fontWeight: 500, color: T.subtle, mt: 0.25 }}>{stat.label}</Typography>
+                    </Box>
+                  </Card>
                 </Box>
-              </Card>
-            </Box>
-          ))}
+              ))}
             </Box>
           </Box>
 
-          {/* Image on the right */}
           <Box sx={{ minHeight: { xs: 220, md: 0 } }}>
-            <Box sx={{ position: 'relative', height: '100%', minHeight: { xs: 220, md: 300 }, borderRadius: RADIUS, overflow: 'hidden', bgcolor: C.tint }}>
+            <Box sx={{ position: 'relative', height: '100%', minHeight: { xs: 220, md: 300 }, borderRadius: RADIUS, overflow: 'hidden', bgcolor: T.tint }}>
               <Box component="img"
                 src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?q=80&w=1200&auto=format&fit=crop"
                 alt="Healthy garden plants"
@@ -185,12 +199,11 @@ export default function Dashboard() {
           </Box>
         </Box>
 
-        {/* Chart + tasks: same height, same header row, same padding */}
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2, alignItems: 'stretch' }}>
           <Box sx={{ display: 'flex' }}>
             <Card elevation={0} sx={{ ...card, width: '100%', minHeight: 300, p: 3, display: 'flex', flexDirection: 'column' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 32, mb: 2.5 }}>
-                <Typography sx={{ fontSize: '1rem', fontWeight: 600, color: C.ink }}>Care Task Overview</Typography>
+                <Typography sx={{ fontSize: '1rem', fontWeight: 600, color: T.ink }}>Care Task Overview</Typography>
               </Box>
               <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', gap: 3, flexDirection: { xs: 'column', sm: 'row' } }}>
                 <Box sx={{ position: 'relative', width: 176, height: 176, flexShrink: 0 }}>
@@ -199,23 +212,30 @@ export default function Dashboard() {
                       <Pie data={stats.chartData} innerRadius={56} outerRadius={80} paddingAngle={3} dataKey="value" stroke="none">
                         {stats.chartData.map((entry, index) => (<Cell key={`cell-${index}`} fill={entry.color} />))}
                       </Pie>
-                      <RechartsTooltip />
+                      <RechartsTooltip
+                        contentStyle={{
+                          backgroundColor: theme.palette.background.paper,
+                          border: `1px solid ${theme.palette.divider}`,
+                          borderRadius: 8,
+                          color: theme.palette.text.primary,
+                        }}
+                      />
                     </PieChart>
                   </ResponsiveContainer>
                   <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-                    <Typography sx={{ fontSize: '1.4rem', fontWeight: 700, color: C.ink, lineHeight: 1 }}>{totalTasks}</Typography>
-                    <Typography sx={{ fontSize: '0.7rem', color: C.subtle, mt: 0.25 }}>Total</Typography>
+                    <Typography sx={{ fontSize: '1.4rem', fontWeight: 700, color: T.ink, lineHeight: 1 }}>{totalTasks}</Typography>
+                    <Typography sx={{ fontSize: '0.7rem', color: T.subtle, mt: 0.25 }}>Total</Typography>
                   </Box>
                 </Box>
 
                 <Box sx={{ flex: 1, width: '100%', display: 'flex', flexDirection: 'column', gap: 1 }}>
                   {stats.chartData.map((entry) => (
-                    <Box key={entry.name} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, px: 2, height: 44, bgcolor: C.canvas, borderRadius: '10px' }}>
+                    <Box key={entry.name} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, px: 2, height: 44, bgcolor: T.canvas, borderRadius: '10px' }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
                         <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: entry.color }} />
-                        <Typography sx={{ fontSize: '0.875rem', fontWeight: 500, color: C.text }}>{entry.name}</Typography>
+                        <Typography sx={{ fontSize: '0.875rem', fontWeight: 500, color: T.text }}>{entry.name}</Typography>
                       </Box>
-                      <Typography sx={{ fontSize: '0.95rem', fontWeight: 700, color: C.ink }}>{entry.value}</Typography>
+                      <Typography sx={{ fontSize: '0.95rem', fontWeight: 700, color: T.ink }}>{entry.value}</Typography>
                     </Box>
                   ))}
                 </Box>
@@ -226,30 +246,30 @@ export default function Dashboard() {
           <Box sx={{ display: 'flex' }}>
             <Card elevation={0} sx={{ ...card, width: '100%', minHeight: 300, p: 3, display: 'flex', flexDirection: 'column' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 32, mb: 2.5 }}>
-                <Typography sx={{ fontSize: '1rem', fontWeight: 600, color: C.ink }}>Today's Care Tasks</Typography>
+                <Typography sx={{ fontSize: '1rem', fontWeight: 600, color: T.ink }}>Today's Care Tasks</Typography>
                 <Button size="small" variant="outlined" onClick={() => navigate('/care/tasks')}
-                  sx={{ ...pillBtn, px: 1.75, py: 0.25, fontSize: '0.8rem', borderColor: C.border, color: C.primary, '&:hover': { borderColor: C.primary, bgcolor: C.tint, boxShadow: 'none' } }}>
+                  sx={{ ...pillBtn, px: 1.75, py: 0.25, fontSize: '0.8rem', borderColor: T.border, color: T.primary, '&:hover': { borderColor: T.primary, bgcolor: T.tint, boxShadow: 'none' } }}>
                   View All
                 </Button>
               </Box>
 
               {stats.todaysTasks.length === 0 ? (
-                <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', bgcolor: C.canvas, borderRadius: '10px', px: 2, py: 4 }}>
-                  <EventNote sx={{ fontSize: 36, color: C.subtle, mb: 1 }} />
-                  <Typography sx={{ fontSize: '0.9rem', color: C.text }}>No tasks scheduled for today. Great job!</Typography>
+                <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', bgcolor: T.canvas, borderRadius: '10px', px: 2, py: 4 }}>
+                  <EventNote sx={{ fontSize: 36, color: T.subtle, mb: 1 }} />
+                  <Typography sx={{ fontSize: '0.9rem', color: T.text }}>No tasks scheduled for today. Great job!</Typography>
                 </Box>
               ) : (
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                   {stats.todaysTasks.slice(0, 4).map((task) => (
-                    <Box key={task.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, height: 56, bgcolor: C.canvas, borderRadius: '10px' }}>
-                      <Avatar variant="rounded" sx={{ bgcolor: C.tint, color: C.primary, width: 32, height: 32, borderRadius: '8px' }}>
+                    <Box key={task.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, height: 56, bgcolor: T.canvas, borderRadius: '10px' }}>
+                      <Avatar variant="rounded" sx={{ bgcolor: T.tint, color: T.primary, width: 32, height: 32, borderRadius: '8px' }}>
                         <WaterDrop sx={{ fontSize: 18 }} />
                       </Avatar>
                       <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Typography noWrap sx={{ fontSize: '0.875rem', fontWeight: 600, color: C.ink }}>{task.type}</Typography>
-                        <Typography noWrap sx={{ fontSize: '0.75rem', color: C.subtle }}>{task.plantName}</Typography>
+                        <Typography noWrap sx={{ fontSize: '0.875rem', fontWeight: 600, color: T.ink }}>{task.type}</Typography>
+                        <Typography noWrap sx={{ fontSize: '0.75rem', color: T.subtle }}>{task.plantName}</Typography>
                       </Box>
-                      <Chip label={task.dueTime || 'Anytime'} size="small" variant="outlined" sx={{ fontWeight: 600, fontSize: '0.72rem', borderColor: C.border, bgcolor: C.surface, color: C.primary }} />
+                      <Chip label={task.dueTime || 'Anytime'} size="small" variant="outlined" sx={{ fontWeight: 600, fontSize: '0.72rem', borderColor: T.border, bgcolor: T.surface, color: T.primary }} />
                     </Box>
                   ))}
                 </Box>
@@ -266,10 +286,10 @@ export default function Dashboard() {
           subtitle="Your most recently added plants."
           action={
             <Box sx={{ display: 'flex', gap: 1 }}>
-              <IconButton size="small" aria-label="Scroll left" onClick={() => scrollCarousel(-1)} sx={{ width: 36, height: 36, border: `1px solid ${C.border}`, bgcolor: C.surface, color: C.text, '&:hover': { bgcolor: C.tint, color: C.primary } }}>
+              <IconButton size="small" aria-label="Scroll left" onClick={() => scrollCarousel(-1)} sx={{ width: 36, height: 36, border: `1px solid ${T.border}`, bgcolor: T.surface, color: T.text, '&:hover': { bgcolor: T.tint, color: T.primary } }}>
                 <ArrowBackIos sx={{ fontSize: 14, ml: 0.5 }} />
               </IconButton>
-              <IconButton size="small" aria-label="Scroll right" onClick={() => scrollCarousel(1)} sx={{ width: 36, height: 36, border: `1px solid ${C.border}`, bgcolor: C.surface, color: C.text, '&:hover': { bgcolor: C.tint, color: C.primary } }}>
+              <IconButton size="small" aria-label="Scroll right" onClick={() => scrollCarousel(1)} sx={{ width: 36, height: 36, border: `1px solid ${T.border}`, bgcolor: T.surface, color: T.text, '&:hover': { bgcolor: T.tint, color: T.primary } }}>
                 <ArrowForwardIos sx={{ fontSize: 14 }} />
               </IconButton>
             </Box>
@@ -277,11 +297,11 @@ export default function Dashboard() {
         />
 
         {stats.recentlyAdded.length === 0 ? (
-          <Card elevation={0} sx={{ ...card, p: 5, textAlign: 'center', border: `1px dashed ${C.border}`, boxShadow: 'none', bgcolor: C.canvas }}>
-            <LocalFlorist sx={{ fontSize: 44, color: C.subtle, mb: 1 }} />
-            <Typography sx={{ fontSize: '1rem', color: C.text }}>Your garden is empty.</Typography>
+          <Card elevation={0} sx={{ ...card, p: 5, textAlign: 'center', border: `1px dashed ${T.border}`, boxShadow: 'none', bgcolor: T.canvas }}>
+            <LocalFlorist sx={{ fontSize: 44, color: T.subtle, mb: 1 }} />
+            <Typography sx={{ fontSize: '1rem', color: T.text }}>Your garden is empty.</Typography>
             <Button variant="contained" onClick={() => navigate('/plants/add')}
-              sx={{ ...pillBtn, mt: 2, px: 3, bgcolor: C.primary, '&:hover': { bgcolor: C.primaryDark, boxShadow: 'none' } }}>
+              sx={{ ...pillBtn, mt: 2, px: 3, bgcolor: T.primary, '&:hover': { bgcolor: T.primaryDark, boxShadow: 'none' } }}>
               Add Your First Plant
             </Button>
           </Card>
@@ -289,8 +309,8 @@ export default function Dashboard() {
           <Box ref={carouselRef} sx={{
             display: 'flex', gap: 2, overflowX: 'auto', pb: 1.5, scrollSnapType: 'x mandatory',
             '&::-webkit-scrollbar': { height: 6 },
-            '&::-webkit-scrollbar-track': { bgcolor: C.canvas, borderRadius: 4 },
-            '&::-webkit-scrollbar-thumb': { bgcolor: '#C5D0C9', borderRadius: 4 },
+            '&::-webkit-scrollbar-track': { bgcolor: T.canvas, borderRadius: 4 },
+            '&::-webkit-scrollbar-thumb': { bgcolor: theme.palette.mode === 'dark' ? '#3A4A40' : '#C5D0C9', borderRadius: 4 },
           }}>
             {stats.recentlyAdded.map((plant) => (
               <Card key={plant.id} elevation={0} onClick={() => navigate(`/plants/${plant.id}`)}
@@ -305,8 +325,8 @@ export default function Dashboard() {
                     sx={{ position: 'absolute', top: 10, right: 10, fontWeight: 600, fontSize: '0.72rem', height: 24 }} />
                 </Box>
                 <CardContent sx={{ px: 2, py: 1.75, '&:last-child': { pb: 1.75 } }}>
-                  <Typography noWrap sx={{ fontSize: '1rem', fontWeight: 600, color: C.ink }}>{plant.name}</Typography>
-                  <Typography noWrap sx={{ fontSize: '0.8rem', color: C.subtle, mt: 0.25 }}>
+                  <Typography noWrap sx={{ fontSize: '1rem', fontWeight: 600, color: T.ink }}>{plant.name}</Typography>
+                  <Typography noWrap sx={{ fontSize: '0.8rem', color: T.subtle, mt: 0.25 }}>
                     {plant.category} • {plant.location || 'No location'}
                   </Typography>
                 </CardContent>
@@ -316,7 +336,7 @@ export default function Dashboard() {
         )}
       </Box>
 
-      {/* 4. ABOUT PLANTORA (image as background) */}
+      {/* 4. ABOUT PLANTORA (image as background) — colors OK as-is (always on dark photo) */}
       <Box sx={{
         mb: GAP, position: 'relative', borderRadius: RADIUS_LG, overflow: 'hidden',
         backgroundImage: 'url("https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=2070&auto=format&fit=crop")',
@@ -375,13 +395,13 @@ export default function Dashboard() {
                     <Avatar sx={{ bgcolor: `${tip.color}.light`, color: `${tip.color}.dark`, width: 34, height: 34 }}>
                       {tip.icon === 'WaterDrop' ? <WaterDrop sx={{ fontSize: 18 }} /> : tip.icon === 'WbSunny' ? <WbSunny sx={{ fontSize: 18 }} /> : <Spa sx={{ fontSize: 18 }} />}
                     </Avatar>
-                    <Typography sx={{ fontSize: '1rem', fontWeight: 600, color: C.ink }}>{tip.title}</Typography>
+                    <Typography sx={{ fontSize: '1rem', fontWeight: 600, color: T.ink }}>{tip.title}</Typography>
                   </Box>
-                  <Typography sx={{ fontSize: '0.85rem', color: C.text, lineHeight: 1.65, flex: 1 }}>
+                  <Typography sx={{ fontSize: '0.85rem', color: T.text, lineHeight: 1.65, flex: 1 }}>
                     {tip.shortDesc}
                   </Typography>
                   <Button size="small" endIcon={<ArrowForward sx={{ fontSize: 16 }} />}
-                    sx={{ mt: 1.5, alignSelf: 'flex-start', px: 0, minWidth: 0, textTransform: 'none', fontWeight: 600, fontSize: '0.85rem', color: C.primary, '&:hover': { bgcolor: 'transparent', color: C.primaryDark } }}>
+                    sx={{ mt: 1.5, alignSelf: 'flex-start', px: 0, minWidth: 0, textTransform: 'none', fontWeight: 600, fontSize: '0.85rem', color: T.primary, '&:hover': { bgcolor: 'transparent', color: T.primaryDark } }}>
                     Know More
                   </Button>
                 </CardContent>
@@ -391,7 +411,7 @@ export default function Dashboard() {
         </Box>
       </Box>
 
-      {/* 6. DID YOU KNOW (dark overlay, light text) */}
+      {/* 6. DID YOU KNOW — colors OK (always on dark photo) */}
       <Box sx={{
         mb: GAP, borderRadius: RADIUS_LG, overflow: 'hidden', position: 'relative',
         backgroundImage: 'url("https://images.unsplash.com/photo-1470058869958-2a77ade41c02?q=80&w=2070&auto=format&fit=crop")',
@@ -411,9 +431,9 @@ export default function Dashboard() {
         </Box>
       </Box>
 
-      {/* 7. CTA */}
+      {/* 7. CTA — colors OK (always dark green) */}
       <Card elevation={0} sx={{
-        borderRadius: RADIUS_LG, bgcolor: C.primaryDark, color: C.onImage, p: { xs: 3, md: 5 }, mb: 2,
+        borderRadius: RADIUS_LG, bgcolor: T.primaryDark, color: C.onImage, p: { xs: 3, md: 5 }, mb: 2,
         display: 'flex', flexDirection: { xs: 'column', md: 'row' }, alignItems: { xs: 'flex-start', md: 'center' }, justifyContent: 'space-between', gap: 3,
       }}>
         <Box sx={{ maxWidth: 560 }}>
@@ -425,7 +445,7 @@ export default function Dashboard() {
           </Typography>
         </Box>
         <Button variant="contained" endIcon={<ArrowForward sx={{ fontSize: 18 }} />} onClick={() => navigate('/library')}
-          sx={{ ...pillBtn, flexShrink: 0, bgcolor: C.onImage, color: C.primaryDark, px: 3, py: 1.1, fontSize: '0.9rem', '&:hover': { bgcolor: '#FFFFFF', boxShadow: 'none' } }}>
+          sx={{ ...pillBtn, flexShrink: 0, bgcolor: C.onImage, color: T.primaryDark, px: 3, py: 1.1, fontSize: '0.9rem', '&:hover': { bgcolor: '#FFFFFF', boxShadow: 'none' } }}>
           Explore Library
         </Button>
       </Card>

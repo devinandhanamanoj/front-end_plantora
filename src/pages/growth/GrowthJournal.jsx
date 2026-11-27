@@ -1,16 +1,23 @@
 import { useState, useMemo, useEffect } from 'react';
 import {
-  Box, Typography, Grid, Card, Button, Avatar, Chip, 
+  Box, Typography, Card, Button, Avatar, Chip, 
   Dialog, DialogTitle, DialogContent, DialogActions, TextField,
-  MenuItem, IconButton, Stack, Snackbar, Alert, CircularProgress
+  MenuItem, IconButton, Stack, Snackbar, Alert, CircularProgress,
+  alpha, useTheme
 } from '@mui/material';
 import {
-  Add, Height, LocalFlorist, CalendarToday, Close, Timeline, Spa, ExpandMore, CloudUpload
-} from '@mui/icons-material'; // <-- Added CloudUpload
+  Add, Height, LocalFlorist, CalendarToday, Close, 
+  Timeline, Spa, ExpandMore, CloudUpload
+} from '@mui/icons-material';
 import { usePlants } from '../../context/PlantContext';
 import { useGrowth } from '../../context/GrowthContext';
 
+/* ---------- Palette (matching your other pages) ---------- */
+const moss = '#1F3A2E';
+const sun = '#F0C84B';
+
 export default function GrowthJournal() {
+  const theme = useTheme();
   const { plants } = usePlants();
   const { entries, addEntry, loading } = useGrowth();
 
@@ -86,85 +93,134 @@ export default function GrowthJournal() {
     }
   };
 
+  /* Shared input styling */
+  const inputSx = {
+    '& .MuiOutlinedInput-root': {
+      borderRadius: '12px',
+      bgcolor: (t) => t.palette.mode === 'dark' ? alpha(t.palette.background.paper, 0.5) : '#FAFBFA',
+      '& fieldset': { borderColor: 'divider' },
+      '&:hover fieldset': { borderColor: 'primary.main' },
+      '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
+    }
+  };
+
+  /* 🔧 FIXED DATE STYLING */
+  const dateSx = {
+    ...inputSx,
+    '& input[type="date"]::-webkit-datetime-edit': { color: 'transparent' },
+    '& input[type="date"]:focus::-webkit-datetime-edit': { color: 'inherit' },
+    '& input[type="date"]:valid::-webkit-datetime-edit': { color: 'inherit' },
+  };
+
   if (loading) return <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}><CircularProgress /></Box>;
 
   return (
-    <Box data-aos="fade-up">
+    <Box data-aos="fade-up" sx={{ maxWidth: 1040, mx: 'auto', pb: 8 }}>
+      
       {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={2} sx={{ mb: 4 }}>
         <Box>
-          <Typography variant="h4" fontWeight={600} color="primary.dark">Growth Journal</Typography>
-          <Typography variant="body1" color="text.secondary">Track the journey of your plants.</Typography>
+          <Typography variant="h4" fontWeight={800} color="text.primary" sx={{ letterSpacing: '-0.5px' }}>
+            Growth Journal
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+            Track the journey of your plants over time.
+          </Typography>
         </Box>
-      </Box>
+      </Stack>
 
-      {/* PLANT SELECTOR (Dropdown) */}
-      <Card elevation={0} sx={{ p: 3, mb: 4, borderRadius: 4, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
-        <Grid container spacing={3} alignItems="center">
-          <Grid item xs={12} md={6}>
-            <TextField
-              select
-              fullWidth
-              label="Select a Plant"
-              value={selectedPlantId}
-              onChange={(e) => setSelectedPlantId(e.target.value)}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
-            >
-              {plants.map((plant) => (
-                <MenuItem key={plant.id} value={plant.id}>
-                  {plant.name} — {plant.scientific}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Grid>
+      {/* PLANT SELECTOR */}
+      <Card 
+        elevation={0} 
+        sx={{ 
+          p: 2.5, 
+          mb: 4, 
+          borderRadius: '28px', 
+          border: '1px solid', 
+          borderColor: 'divider',
+          bgcolor: 'background.paper'
+        }}
+      >
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr auto' }, gap: 3, alignItems: 'center' }}>
+          <TextField
+            sx={inputSx}
+            select
+            fullWidth
+            label="Select a Plant"
+            value={selectedPlantId}
+            onChange={(e) => setSelectedPlantId(e.target.value)}
+          >
+            {plants.map((plant) => (
+              <MenuItem key={plant.id} value={plant.id}>
+                {plant.name} — {plant.scientific}
+              </MenuItem>
+            ))}
+          </TextField>
 
           {selectedPlant && (
-            <Grid item xs={12} md={6}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, justifyContent: { xs: 'flex-start', md: 'flex-end' }, flexWrap: 'wrap' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Avatar src={selectedPlant.image} sx={{ width: 48, height: 48, border: '2px solid #E8EFE4' }} />
-                  <Box>
-                    <Typography variant="subtitle2" fontWeight={600}>{selectedPlant.name}</Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {plantEntries.length} {plantEntries.length === 1 ? 'entry' : 'entries'}
-                    </Typography>
-                  </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <Avatar 
+                  src={selectedPlant.image} 
+                  sx={{ width: 48, height: 48, borderRadius: '14px', border: '2px solid', borderColor: 'divider' }} 
+                />
+                <Box>
+                  <Typography variant="subtitle2" fontWeight={700}>{selectedPlant.name}</Typography>
+                  <Typography variant="caption" color="text.secondary" fontWeight={500}>
+                    {plantEntries.length} {plantEntries.length === 1 ? 'entry' : 'entries'}
+                  </Typography>
                 </Box>
-                <Button
-                  variant="contained"
-                  startIcon={<Add />}
-                  onClick={() => setOpenModal(true)}
-                  sx={{ borderRadius: 2 }}
-                >
-                  Add Entry
-                </Button>
               </Box>
-            </Grid>
+              <Button
+                variant="contained"
+                startIcon={<Add />}
+                onClick={() => setOpenModal(true)}
+                sx={{ 
+                  borderRadius: '999px', 
+                  px: 3, 
+                  py: 1, 
+                  fontWeight: 700,
+                  bgcolor: sun,
+                  color: moss,
+                  boxShadow: 'none',
+                  '&:hover': { bgcolor: '#e6bb35', boxShadow: 'none' }
+                }}
+              >
+                Add Entry
+              </Button>
+            </Box>
           )}
-        </Grid>
+        </Box>
       </Card>
 
       {/* TIMELINE SECTION */}
       {!selectedPlant ? (
-        <Card elevation={0} sx={{ borderRadius: 4, p: 6, textAlign: 'center', border: '1px dashed', borderColor: 'divider' }}>
+        <Card elevation={0} sx={{ borderRadius: '28px', p: 6, textAlign: 'center', border: '1px dashed', borderColor: 'divider', bgcolor: 'background.paper' }}>
           <Spa sx={{ fontSize: 60, color: 'text.disabled', mb: 2 }} />
-          <Typography variant="h6" color="text.secondary">Select a plant from the dropdown</Typography>
+          <Typography variant="h6" color="text.secondary" fontWeight={600}>Select a plant from the dropdown</Typography>
         </Card>
       ) : plantEntries.length === 0 ? (
-        <Card elevation={0} sx={{ borderRadius: 4, p: 6, textAlign: 'center', border: '1px dashed', borderColor: 'divider' }}>
+        <Card elevation={0} sx={{ borderRadius: '28px', p: 6, textAlign: 'center', border: '1px dashed', borderColor: 'divider', bgcolor: 'background.paper' }}>
           <Timeline sx={{ fontSize: 60, color: 'text.disabled', mb: 2 }} />
-          <Typography variant="h6" color="text.secondary" gutterBottom>No entries for {selectedPlant.name} yet</Typography>
+          <Typography variant="h6" color="text.secondary" fontWeight={600} gutterBottom>No entries for {selectedPlant.name} yet</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>Start tracking how it grows over time.</Typography>
-          <Button variant="contained" startIcon={<Add />} onClick={() => setOpenModal(true)} sx={{ borderRadius: 2 }}>
+          <Button 
+            variant="contained" 
+            startIcon={<Add />} 
+            onClick={() => setOpenModal(true)} 
+            sx={{ 
+              borderRadius: '999px', px: 3, py: 1.1, fontWeight: 700, bgcolor: sun, color: moss, boxShadow: 'none', '&:hover': { bgcolor: '#e6bb35', boxShadow: 'none' }
+            }}
+          >
             Add First Entry
           </Button>
         </Card>
       ) : (
-        <Card elevation={0} sx={{ borderRadius: 4, p: 4, border: '1px solid', borderColor: 'divider' }}>
+        <Card elevation={0} sx={{ borderRadius: '28px', p: { xs: 3, md: 5 }, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4 }}>
             <Box>
-              <Typography variant="h6" fontWeight={600}>{selectedPlant.name}'s Journey</Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="h6" fontWeight={700}>{selectedPlant.name}'s Journey</Typography>
+              <Typography variant="caption" color="text.secondary" fontWeight={500}>
                 {selectedPlant.category} • {plantEntries.length} total entries
               </Typography>
             </Box>
@@ -186,28 +242,45 @@ export default function GrowthJournal() {
                 onClick={() => setSelectedEntry(entry)}
               >
                 {/* Timeline Dot */}
-                <Box sx={{ position: 'absolute', left: -33, top: 4, width: 16, height: 16, borderRadius: '50%', bgcolor: 'primary.main', border: '3px solid', borderColor: 'background.paper', zIndex: 1 }} />
+                <Box sx={{ position: 'absolute', left: -33, top: 12, width: 16, height: 16, borderRadius: '50%', bgcolor: sun, border: '3px solid', borderColor: 'background.paper', zIndex: 1, boxShadow: '0 0 0 2px', boxShadowColor: alpha(sun, 0.3) }} />
                 
-                <Card variant="outlined" sx={{ borderRadius: 3, p: 2, transition: '0.2s', '&:hover': { bgcolor: 'action.hover', transform: 'translateX(4px)' } }}>
+                <Card 
+                  variant="outlined" 
+                  sx={{ 
+                    borderRadius: '20px', 
+                    p: 2, 
+                    transition: 'all 0.2s', 
+                    borderColor: 'divider',
+                    '&:hover': { 
+                      bgcolor: (t) => alpha(t.palette.primary.main, 0.03), 
+                      transform: 'translateX(6px)',
+                      borderColor: 'primary.light'
+                    } 
+                  }}
+                >
                   <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
-                    <Avatar src={entry.image || selectedPlant.image} variant="rounded" sx={{ width: 64, height: 64 }} />
+                    <Avatar 
+                      src={entry.image || selectedPlant.image} 
+                      variant="rounded" 
+                      sx={{ width: 64, height: 64, borderRadius: '12px' }} 
+                    />
                     <Box sx={{ flex: 1 }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                        <Typography variant="subtitle1" fontWeight={600}>{entry.stage} Stage</Typography>
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <Typography variant="subtitle1" fontWeight={700}>{entry.stage} Stage</Typography>
+                        <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                           <CalendarToday sx={{ fontSize: 12 }} /> {new Date(entry.date).toLocaleDateString()}
                         </Typography>
                       </Box>
                       <Box sx={{ display: 'flex', gap: 3, mb: 1 }}>
-                        <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }} color="text.secondary">
+                        <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }} color="text.secondary" fontWeight={500}>
                           <Height fontSize="small" color="primary" /> {entry.height || '—'} cm
                         </Typography>
-                        <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }} color="text.secondary">
+                        <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }} color="text.secondary" fontWeight={500}>
                           <LocalFlorist fontSize="small" color="success" /> {entry.leaves || '0'} leaves
                         </Typography>
                       </Box>
                       {entry.notes && (
-                        <Typography variant="body2" color="text.secondary" sx={{ mt: 1, fontStyle: 'italic' }}>
+                        <Typography variant="body2" color="text.secondary" sx={{ mt: 1, fontStyle: 'italic', fontWeight: 500 }}>
                           "{entry.notes}"
                         </Typography>
                       )}
@@ -222,27 +295,62 @@ export default function GrowthJournal() {
       )}
 
       {/* ADD ENTRY DIALOG */}
-      <Dialog open={openModal} onClose={() => setOpenModal(false)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 4, p: 1 } }}>
-        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 600 }}>
+      <Dialog 
+        open={openModal} 
+        onClose={() => setOpenModal(false)} 
+        fullWidth 
+        maxWidth="sm" 
+        PaperProps={{ sx: { borderRadius: '28px', p: 1 } }}
+      >
+        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 800, pb: 1 }}>
           Add Growth Entry for {selectedPlant?.name}
-          <IconButton onClick={() => setOpenModal(false)} size="small"><Close /></IconButton>
+          <IconButton onClick={() => setOpenModal(false)} size="small" sx={{ borderRadius: '12px', bgcolor: 'action.hover' }}>
+            <Close fontSize="small" />
+          </IconButton>
         </DialogTitle>
 
         <form onSubmit={handleSaveEntry}>
-          <DialogContent>
-            <Stack spacing={2.5} sx={{ mt: 1 }}>
-              <TextField fullWidth label="Date" type="date" value={newEntry.date} onChange={(e) => setNewEntry({ ...newEntry, date: e.target.value })} InputLabelProps={{ shrink: true }} required />
+          <DialogContent sx={{ pt: 1.5 }}>
+            <Stack spacing={2.5} sx={{ mt: 0.5 }}>
+              
+              <TextField 
+                sx={dateSx} 
+                fullWidth 
+                label="Date" 
+                type="date" 
+                value={newEntry.date} 
+                onChange={(e) => setNewEntry({ ...newEntry, date: e.target.value })} 
+                InputLabelProps={{ shrink: true }} 
+                required 
+              />
 
-              <Grid container spacing={2}>
-                <Grid item xs={6}>
-                  <TextField fullWidth label="Height (cm)" type="number" value={newEntry.height} onChange={(e) => setNewEntry({ ...newEntry, height: e.target.value })} />
-                </Grid>
-                <Grid item xs={6}>
-                  <TextField fullWidth label="Leaf Count" type="number" value={newEntry.leaves} onChange={(e) => setNewEntry({ ...newEntry, leaves: e.target.value })} />
-                </Grid>
-              </Grid>
+              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                <TextField 
+                  sx={inputSx} 
+                  fullWidth 
+                  label="Height (cm)" 
+                  type="number" 
+                  value={newEntry.height} 
+                  onChange={(e) => setNewEntry({ ...newEntry, height: e.target.value })} 
+                />
+                <TextField 
+                  sx={inputSx} 
+                  fullWidth 
+                  label="Leaf Count" 
+                  type="number" 
+                  value={newEntry.leaves} 
+                  onChange={(e) => setNewEntry({ ...newEntry, leaves: e.target.value })} 
+                />
+              </Box>
 
-              <TextField select fullWidth label="Growth Stage" value={newEntry.stage} onChange={(e) => setNewEntry({ ...newEntry, stage: e.target.value })}>
+              <TextField 
+                sx={inputSx} 
+                select 
+                fullWidth 
+                label="Growth Stage" 
+                value={newEntry.stage} 
+                onChange={(e) => setNewEntry({ ...newEntry, stage: e.target.value })}
+              >
                 <MenuItem value="Seedling">Seedling</MenuItem>
                 <MenuItem value="Vegetative">Vegetative</MenuItem>
                 <MenuItem value="Flowering">Flowering</MenuItem>
@@ -251,32 +359,73 @@ export default function GrowthJournal() {
               </TextField>
 
               {/* IMAGE UPLOAD SECTION */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, p: 2, border: '1px dashed #ccc', borderRadius: 2 }}>
-                <Avatar 
-                  src={newEntry.image} 
-                  variant="rounded" 
-                  sx={{ width: 80, height: 80, borderRadius: 2, bgcolor: 'action.hover' }}
-                >
-                  <Spa />
-                </Avatar>
+              <Box sx={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: 3, 
+                p: 2, 
+                border: '1px dashed', 
+                borderColor: 'divider', 
+                borderRadius: '16px',
+                bgcolor: (t) => t.palette.mode === 'dark' ? 'rgba(207,224,187,0.05)' : alpha(theme.palette.primary.main, 0.03),
+              }}>
+                <Box 
+                  component="img"
+                  src={newEntry.image || 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=800'} 
+                  sx={{ width: 80, height: 80, borderRadius: '12px', objectFit: 'cover' }}
+                />
                 <Box>
-                  <Button variant="outlined" component="label" startIcon={<CloudUpload />} size="small">
+                  <Button 
+                    variant="outlined" 
+                    component="label" 
+                    startIcon={<CloudUpload />} 
+                    size="small"
+                    sx={{ borderRadius: '999px', textTransform: 'none', fontWeight: 600, borderColor: 'divider', color: 'text.primary' }}
+                  >
                     Upload Photo
                     <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
                   </Button>
-                  <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1 }}>
+                  <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1, fontWeight: 500 }}>
                     JPG, PNG or WEBP
                   </Typography>
                 </Box>
               </Box>
 
-              <TextField fullWidth label="Notes" multiline rows={3} value={newEntry.notes} onChange={(e) => setNewEntry({ ...newEntry, notes: e.target.value })} placeholder="New leaf unfurled, looks healthy..." />
+              <TextField 
+                sx={inputSx} 
+                fullWidth 
+                label="Notes" 
+                multiline 
+                rows={3} 
+                value={newEntry.notes} 
+                onChange={(e) => setNewEntry({ ...newEntry, notes: e.target.value })} 
+                placeholder="New leaf unfurled, looks healthy..." 
+              />
             </Stack>
           </DialogContent>
 
-          <DialogActions sx={{ px: 3, pb: 3, pt: 2 }}>
-            <Button onClick={() => setOpenModal(false)} color="inherit">Cancel</Button>
-            <Button type="submit" variant="contained" disabled={saving} sx={{ px: 4 }}>
+          <DialogActions sx={{ px: 3, pb: 3, pt: 1 }}>
+            <Button 
+              onClick={() => setOpenModal(false)} 
+              sx={{ borderRadius: '999px', textTransform: 'none', fontWeight: 600, color: 'text.secondary', px: 2.5 }}
+            >
+              Cancel
+            </Button>
+            <Button 
+              type="submit" 
+              variant="contained" 
+              disabled={saving} 
+              sx={{ 
+                borderRadius: '999px', 
+                px: 4, 
+                textTransform: 'none',
+                fontWeight: 700,
+                bgcolor: sun, 
+                color: moss,
+                boxShadow: 'none',
+                '&:hover': { bgcolor: '#e6bb35', boxShadow: 'none' }
+              }}
+            >
               {saving ? 'Saving...' : 'Save Entry'}
             </Button>
           </DialogActions>
@@ -284,45 +433,73 @@ export default function GrowthJournal() {
       </Dialog>
 
       {/* VIEW ENTRY DIALOG */}
-      <Dialog open={!!selectedEntry} onClose={() => setSelectedEntry(null)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 4, overflow: 'hidden' } }}>
+      <Dialog 
+        open={!!selectedEntry} 
+        onClose={() => setSelectedEntry(null)} 
+        fullWidth 
+        maxWidth="sm" 
+        PaperProps={{ sx: { borderRadius: '28px', overflow: 'hidden' } }}
+      >
         {selectedEntry && (
           <>
             <Box component="img" src={selectedEntry.image || selectedPlant.image} alt="Entry" sx={{ width: '100%', height: 300, objectFit: 'cover' }} />
             <DialogContent sx={{ p: 3 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Chip label={selectedEntry.stage} color="primary" />
-                <Typography variant="body2" color="text.secondary">
+                <Chip label={selectedEntry.stage} color="primary" sx={{ fontWeight: 700, borderRadius: '8px' }} />
+                <Typography variant="body2" color="text.secondary" fontWeight={600}>
                   {new Date(selectedEntry.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                 </Typography>
               </Box>
               
-              <Grid container spacing={3} sx={{ mb: 2 }}>
-                <Grid item xs={6}>
-                  <Typography variant="caption" color="text.secondary">Height</Typography>
-                  <Typography variant="h5" fontWeight={600}>{selectedEntry.height || '—'} cm</Typography>
-                </Grid>
-                <Grid item xs={6}>
-                  <Typography variant="caption" color="text.secondary">Leaves</Typography>
-                  <Typography variant="h5" fontWeight={600}>{selectedEntry.leaves || '0'}</Typography>
-                </Grid>
-              </Grid>
+              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, mb: 2 }}>
+                <Box>
+                  <Typography variant="caption" color="text.secondary" fontWeight={600}>Height</Typography>
+                  <Typography variant="h5" fontWeight={700}>{selectedEntry.height || '—'} cm</Typography>
+                </Box>
+                <Box>
+                  <Typography variant="caption" color="text.secondary" fontWeight={600}>Leaves</Typography>
+                  <Typography variant="h5" fontWeight={700}>{selectedEntry.leaves || '0'}</Typography>
+                </Box>
+              </Box>
 
               {selectedEntry.notes && (
-                <Box sx={{ mt: 2, p: 2, bgcolor: 'action.hover', borderRadius: 2 }}>
-                  <Typography variant="body2" fontStyle="italic">"{selectedEntry.notes}"</Typography>
+                <Box sx={{ mt: 2, p: 2.5, bgcolor: 'action.hover', borderRadius: '16px' }}>
+                  <Typography variant="body2" fontStyle="italic" fontWeight={500}>"{selectedEntry.notes}"</Typography>
                 </Box>
               )}
             </DialogContent>
-            <DialogActions sx={{ p: 2 }}>
-              <Button onClick={() => setSelectedEntry(null)} variant="contained" sx={{ borderRadius: 2 }}>Close</Button>
+            <DialogActions sx={{ p: 3, pt: 1 }}>
+              <Button 
+                onClick={() => setSelectedEntry(null)} 
+                variant="contained" 
+                sx={{ 
+                  borderRadius: '999px', 
+                  px: 3, 
+                  textTransform: 'none',
+                  fontWeight: 700,
+                  bgcolor: sun, 
+                  color: moss,
+                  boxShadow: 'none',
+                  '&:hover': { bgcolor: '#e6bb35', boxShadow: 'none' }
+                }}
+              >
+                Close
+              </Button>
             </DialogActions>
           </>
         )}
       </Dialog>
 
       {/* Toast */}
-      <Snackbar open={snack.open} autoHideDuration={3000} onClose={() => setSnack({ ...snack, open: false })} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
-        <Alert severity={snack.severity} sx={{ borderRadius: 2 }}>{snack.message}</Alert>
+      <Snackbar 
+        open={snack.open} 
+        autoHideDuration={3000} 
+        onClose={() => setSnack({ ...snack, open: false })} 
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      >
+        <Alert severity={snack.severity} sx={{ borderRadius: '12px', fontWeight: 600, boxShadow: '0 8px 24px rgba(0,0,0,0.2)' }}>
+          {snack.message}
+        </Alert>
       </Snackbar>
     </Box>
   );

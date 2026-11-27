@@ -1,16 +1,21 @@
 import { useState } from 'react';
 import { 
-  Box, Typography, Grid, Card, CardContent, CardMedia, Button, 
-  IconButton, Stack, Dialog, DialogTitle, DialogContent, 
-  DialogActions, Tooltip, Chip, Divider
+  Box, Typography, Card, CardContent, CardMedia, Button, 
+  IconButton, Dialog, DialogTitle, DialogContent, 
+  DialogActions, Tooltip, Divider, alpha, useTheme
 } from '@mui/material';
 import { 
-  PictureAsPdf, Delete, Download, Spa, EventNote, Visibility, MoreVert 
+  PictureAsPdf, Delete, Download, Spa, EventNote, Visibility 
 } from '@mui/icons-material';
 import { useReports } from '../../context/ReportContext';
 import { useNavigate } from 'react-router-dom';
 
+/* ---------- Palette (matching your other pages) ---------- */
+const moss = '#1F3A2E';
+const sun = '#F0C84B';
+
 export default function MyReports() {
+  const theme = useTheme();
   const { reports, deleteReport } = useReports();
   const navigate = useNavigate();
   const [deleteId, setDeleteId] = useState(null);
@@ -28,143 +33,206 @@ export default function MyReports() {
   };
 
   return (
-    <Box data-aos="fade-up">
+    <Box data-aos="fade-up" sx={{ maxWidth: 1400, mx: 'auto', pb: 8 }}>
+      
       {/* Header */}
       <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" fontWeight={600} color="primary.dark">My Reports</Typography>
-        <Typography variant="body1" color="text.secondary">
+        <Typography variant="h4" fontWeight={800} color="text.primary" sx={{ letterSpacing: '-0.5px' }}>
+          My Reports
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
           All your generated plant reports ({reports.length} total).
         </Typography>
       </Box>
 
       {reports.length === 0 ? (
-        <Card elevation={0} sx={{ p: 6, textAlign: 'center', border: '1px dashed', borderColor: 'divider', borderRadius: 4 }}>
-          <PictureAsPdf sx={{ fontSize: 60, color: 'text.disabled', mb: 2 }} />
-          <Typography variant="h6" color="text.secondary" gutterBottom>No reports generated yet</Typography>
+        <Card elevation={0} sx={{ 
+          p: 6, 
+          textAlign: 'center', 
+          border: '1px dashed', 
+          borderColor: 'divider', 
+          borderRadius: '28px',
+          bgcolor: 'background.paper'
+        }}>
+          <Box sx={{ width: 64, height: 64, borderRadius: '50%', bgcolor: alpha(sun, 0.15), color: moss, display: 'grid', placeItems: 'center', mx: 'auto', mb: 2 }}>
+            <PictureAsPdf sx={{ fontSize: 32 }} />
+          </Box>
+          <Typography variant="h6" fontWeight={700} color="text.primary" gutterBottom>
+            No reports generated yet
+          </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
             Generate a report from any plant's details page.
           </Typography>
-          <Button variant="contained" startIcon={<EventNote />} onClick={() => navigate('/plants')} sx={{ borderRadius: 2 }}>
+          <Button 
+            variant="contained" 
+            startIcon={<EventNote />} 
+            onClick={() => navigate('/plants')} 
+            sx={{ 
+              borderRadius: '999px', 
+              px: 3, 
+              py: 1.1, 
+              fontWeight: 700,
+              bgcolor: sun,
+              color: moss,
+              boxShadow: 'none',
+              '&:hover': { bgcolor: '#e6bb35', boxShadow: 'none' }
+            }}
+          >
             Go to My Plants
           </Button>
         </Card>
       ) : (
-        <Grid container spacing={3}>
+        <Box sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: '1fr',
+            sm: 'repeat(2, 1fr)',
+            md: 'repeat(3, 1fr)',
+            lg: 'repeat(4, 1fr)',
+          },
+          gap: 3,
+          alignItems: 'stretch',
+        }}>
           {reports.map((report) => (
-            <Grid item xs={12} sm={6} md={4} lg={3} key={report.id}>
-              <Card elevation={0} sx={{ 
+            <Card 
+              key={report.id} 
+              elevation={0} 
+              sx={{ 
                 height: '100%', 
                 display: 'flex', 
                 flexDirection: 'column',
-                borderRadius: 4, 
+                borderRadius: '28px', 
                 border: '1px solid', 
                 borderColor: 'divider',
-                transition: 'transform 0.2s, box-shadow 0.2s',
+                bgcolor: 'background.paper',
+                overflow: 'hidden',
+                transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
                 '&:hover': { 
-                  transform: 'translateY(-4px)', 
-                  boxShadow: '0 12px 24px rgba(36,75,56,0.12)' 
+                  transform: 'translateY(-6px)', 
+                  boxShadow: '0 14px 28px rgba(18,36,28,0.10)',
+                  borderColor: 'primary.light',
+                  '& .report-thumb': { transform: 'scale(1.05)' }
                 }
-              }}>
+              }}
+            >
+              
+              {/* Thumbnail Header */}
+              <Box sx={{ position: 'relative', height: 180, bgcolor: 'action.hover', overflow: 'hidden' }}>
+                {report.plantImage ? (
+                  <CardMedia
+                    component="img"
+                    image={report.plantImage}
+                    alt={report.plantName}
+                    className="report-thumb"
+                    sx={{ 
+                      height: '100%', 
+                      width: '100%', 
+                      objectFit: 'cover',
+                      transition: 'transform 0.4s ease'
+                    }}
+                  />
+                ) : (
+                  <Box sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Spa sx={{ fontSize: 60, color: 'text.disabled' }} />
+                  </Box>
+                )}
                 
-                {/* Thumbnail Header */}
-                <Box sx={{ position: 'relative', height: 160, bgcolor: 'secondary.light', overflow: 'hidden' }}>
-                  {report.plantImage ? (
-                    <CardMedia
-                      component="img"
-                      image={report.plantImage}
-                      alt={report.plantName}
-                      sx={{ 
-                        height: '100%', 
-                        width: '100%', 
-                        objectFit: 'cover',
-                        opacity: 0.8,
-                        transition: 'transform 0.3s ease',
-                        '&:hover': { transform: 'scale(1.05)' }
-                      }}
-                    />
-                  ) : (
-                    <Box sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <Spa sx={{ fontSize: 60, color: 'primary.main', opacity: 0.4 }} />
-                    </Box>
-                  )}
-                  
-                  {/* PDF Badge */}
-                  <Box sx={{
-                    position: 'absolute', top: 12, right: 12,
-                    bgcolor: 'rgba(239, 68, 68, 0.9)', color: 'white',
-                    px: 1.5, py: 0.5, borderRadius: 1.5,
-                    display: 'flex', alignItems: 'center', gap: 0.5,
-                    fontSize: '0.7rem', fontWeight: 700,
-                    backdropFilter: 'blur(4px)'
-                  }}>
-                    <PictureAsPdf sx={{ fontSize: 14 }} /> PDF
-                  </Box>
+                {/* PDF Badge */}
+                <Box sx={{
+                  position: 'absolute', top: 12, right: 12,
+                  bgcolor: 'rgba(18,36,28,0.85)', color: 'white',
+                  px: 1.25, py: 0.5, borderRadius: '8px',
+                  display: 'flex', alignItems: 'center', gap: 0.5,
+                  fontSize: '0.7rem', fontWeight: 700,
+                  backdropFilter: 'blur(4px)'
+                }}>
+                  <PictureAsPdf sx={{ fontSize: 14, color: sun }} /> PDF
                 </Box>
+              </Box>
 
-                {/* Card Body */}
-                <CardContent sx={{ p: 2.5, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-                  <Typography variant="h6" fontWeight={600} noWrap title={report.plantName} sx={{ mb: 0.5 }}>
-                    {report.plantName}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary" display="block">
-                    {new Date(report.date).toLocaleDateString('en-US', { 
-                      month: 'short', day: 'numeric', year: 'numeric',
-                      hour: '2-digit', minute: '2-digit'
-                    })}
-                  </Typography>
-                  
-                  <Divider sx={{ my: 2 }} />
+              {/* Card Body */}
+              <CardContent sx={{ p: 2.5, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+                <Typography variant="h6" fontWeight={700} noWrap title={report.plantName} sx={{ mb: 0.5 }}>
+                  {report.plantName}
+                </Typography>
+                <Typography variant="caption" color="text.secondary" fontWeight={500} display="block">
+                  {new Date(report.date).toLocaleDateString('en-US', { 
+                    month: 'short', day: 'numeric', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                  })}
+                </Typography>
+                
+                <Divider sx={{ my: 2, borderStyle: 'dashed' }} />
 
-                  {/* Actions */}
-                  <Box sx={{ display: 'flex', gap: 1, mt: 'auto' }}>
-                    <Button 
-                      variant="contained" 
+                {/* Actions */}
+                <Box sx={{ display: 'flex', gap: 1, mt: 'auto' }}>
+                  <Button 
+                    variant="contained" 
+                    size="small" 
+                    fullWidth
+                    startIcon={<Visibility />}
+                    onClick={() => navigate(`/reports/${report.id}`)}
+                    sx={{ 
+                      borderRadius: '999px', 
+                      fontWeight: 700,
+                      bgcolor: sun,
+                      color: moss,
+                      boxShadow: 'none',
+                      '&:hover': { bgcolor: '#e6bb35', boxShadow: 'none' }
+                    }}
+                  >
+                    View
+                  </Button>
+                  <Tooltip title="Download Again">
+                    <IconButton 
                       size="small" 
-                      fullWidth
-                      startIcon={<Visibility />}
-                      onClick={() => navigate(`/reports/${report.id}`)}
-                      sx={{ borderRadius: 2, boxShadow: 'none' }}
+                      onClick={() => handleRedownload(report)}
+                      sx={{ bgcolor: 'action.hover', borderRadius: '10px', color: 'text.secondary', '&:hover': { color: 'primary.main' } }}
                     >
-                      View
-                    </Button>
-                    <Tooltip title="Download Again">
-                      <IconButton 
-                        size="small" 
-                        onClick={() => handleRedownload(report)}
-                        sx={{ bgcolor: 'action.hover', borderRadius: 2 }}
-                      >
-                        <Download fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title="Delete Report">
-                      <IconButton 
-                        size="small" 
-                        color="error"
-                        onClick={() => setDeleteId(report.id)}
-                        sx={{ bgcolor: 'rgba(239, 68, 68, 0.1)', borderRadius: 2 }}
-                      >
-                        <Delete fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
+                      <Download fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title="Delete Report">
+                    <IconButton 
+                      size="small" 
+                      onClick={() => setDeleteId(report.id)}
+                      sx={{ bgcolor: 'action.hover', borderRadius: '10px', color: 'text.secondary', '&:hover': { color: 'error.main' } }}
+                    >
+                      <Delete fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                </Box>
+              </CardContent>
+            </Card>
           ))}
-        </Grid>
+        </Box>
       )}
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={!!deleteId} onClose={() => setDeleteId(null)} PaperProps={{ sx: { borderRadius: 4 } }}>
-        <DialogTitle fontWeight={600}>Delete Report?</DialogTitle>
+      <Dialog 
+        open={!!deleteId} 
+        onClose={() => setDeleteId(null)} 
+        PaperProps={{ sx: { borderRadius: '24px', p: 1 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 800 }}>Delete Report?</DialogTitle>
         <DialogContent>
           <Typography color="text.secondary">
             Are you sure you want to delete this report from your gallery? This action cannot be undone.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ p: 2, pt: 0 }}>
-          <Button onClick={() => setDeleteId(null)} color="inherit">Cancel</Button>
-          <Button onClick={handleDelete} color="error" variant="contained" sx={{ borderRadius: 2 }}>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button 
+            onClick={() => setDeleteId(null)} 
+            sx={{ borderRadius: '999px', textTransform: 'none', fontWeight: 600, color: 'text.secondary' }}
+          >
+            Cancel
+          </Button>
+          <Button 
+            onClick={handleDelete} 
+            color="error" 
+            variant="contained" 
+            sx={{ borderRadius: '999px', textTransform: 'none', fontWeight: 700 }}
+          >
             Delete
           </Button>
         </DialogActions>

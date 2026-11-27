@@ -1,26 +1,14 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { TIPS_DATA } from '../data/tipsData';
-import { Box, Typography, Card, Button, Avatar, Chip, CardMedia, CardContent } from '@mui/material';
+import { 
+  Box, Typography, Card, Button, Avatar, Chip, CardMedia, CardContent, 
+  Stack, alpha, useTheme 
+} from '@mui/material';
 import { ArrowBack, WaterDrop, WbSunny, Spa } from '@mui/icons-material';
 
-/* ---------- Design tokens (same as Dashboard) ---------- */
-const C = {
-  primary: '#1E5A3C',
-  primaryDark: '#143D29',
-  tint: '#EAF3EE',
-  surface: '#FFFFFF',
-  canvas: '#F5F7F6',
-  border: '#E3E8E5',
-  ink: '#16211B',
-  text: '#4A5750',
-  subtle: '#7B8780',
-  onImage: '#F3F7F4',
-  onImageSoft: 'rgba(243,247,244,0.85)',
-};
-const RADIUS = '12px';
-const RADIUS_LG = '16px';
-const SHADOW = '0 1px 2px rgba(16,32,24,0.04)';
-const SHADOW_HOVER = '0 8px 24px rgba(16,32,24,0.10)';
+/* ---------- Palette ---------- */
+const moss = '#1F3A2E';
+const sun = '#F0C84B';
 
 const IconMap = {
   WaterDrop: <WaterDrop />,
@@ -29,6 +17,7 @@ const IconMap = {
 };
 
 export default function TipDetails() {
+  const theme = useTheme();
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -37,11 +26,25 @@ export default function TipDetails() {
   if (!tip) {
     return (
       <Box sx={{ maxWidth: 480, mx: 'auto', textAlign: 'center', py: 10 }}>
-        <Typography component="h1" sx={{ fontSize: '1.5rem', fontWeight: 700, color: C.ink }}>Tip not found</Typography>
-        <Typography sx={{ mt: 1, fontSize: '0.9rem', color: C.text }}>The tip you are looking for does not exist or has been removed.</Typography>
+        <Typography variant="h4" fontWeight={800} color="text.primary" gutterBottom>
+          Tip not found
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+          The tip you are looking for does not exist or has been removed.
+        </Typography>
         <Button
-          variant="contained" onClick={() => navigate('/')}
-          sx={{ mt: 3, px: 3, textTransform: 'none', fontWeight: 600, borderRadius: '999px', boxShadow: 'none', bgcolor: C.primary, '&:hover': { bgcolor: C.primaryDark, boxShadow: 'none' } }}
+          variant="contained" 
+          onClick={() => navigate('/')}
+          sx={{ 
+            borderRadius: '999px', 
+            px: 4, 
+            py: 1.2, 
+            fontWeight: 700,
+            bgcolor: sun,
+            color: moss,
+            boxShadow: 'none',
+            '&:hover': { bgcolor: '#e6bb35', boxShadow: 'none' }
+          }}
         >
           Back to Dashboard
         </Button>
@@ -50,62 +53,87 @@ export default function TipDetails() {
   }
 
   return (
-    <Box sx={{ maxWidth: 1160, mx: 'auto', width: '100%', pb: 8 }}>
+    <Box sx={{ maxWidth: 1160, mx: 'auto', width: '100%', pb: 8 }} data-aos="fade-in">
 
-      {/* Back link */}
+      {/* Back Button */}
       <Button
         startIcon={<ArrowBack sx={{ fontSize: 18 }} />}
         onClick={() => navigate('/')}
-        sx={{ mb: 2.5, px: 1.5, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: '0.875rem', color: C.text, borderRadius: '999px', '&:hover': { bgcolor: C.tint, color: C.primary } }}
+        sx={{ 
+          mb: 3, 
+          px: 2, 
+          py: 1, 
+          textTransform: 'none', 
+          fontWeight: 600, 
+          fontSize: '0.9rem', 
+          color: 'text.secondary', 
+          borderRadius: '999px', 
+          '&:hover': { bgcolor: 'action.hover', color: 'primary.main' } 
+        }}
       >
         Back to Dashboard
       </Button>
 
-      {/* Header banner */}
+      {/* Hero Banner */}
       <Box sx={{
-        position: 'relative', borderRadius: RADIUS_LG, overflow: 'hidden', mb: { xs: 5, md: 6 },
-        minHeight: { xs: 300, md: 340 }, display: 'flex', alignItems: 'flex-end',
-        backgroundImage: `url("${tip.image}")`, backgroundSize: 'cover', backgroundPosition: 'center',
-        bgcolor: C.primaryDark,
+        position: 'relative', 
+        borderRadius: '28px', 
+        overflow: 'hidden', 
+        mb: 5,
+        minHeight: { xs: 300, md: 360 }, 
+        display: 'flex', 
+        alignItems: 'flex-end',
+        backgroundImage: `url("${tip.image}")`, 
+        backgroundSize: 'cover', 
+        backgroundPosition: 'center',
+        bgcolor: moss,
       }}>
-        <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(10,28,18,0.9) 0%, rgba(10,28,18,0.6) 55%, rgba(10,28,18,0.3) 100%)' }} />
+        <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(18,36,28,0.92) 0%, rgba(18,36,28,0.6) 55%, rgba(18,36,28,0.2) 100%)' }} />
+        
         <Box sx={{ position: 'relative', width: '100%', p: { xs: 3, md: 5 } }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, mb: 1.5 }}>
-            <Avatar sx={{ bgcolor: `${tip.color}.main`, color: '#fff', width: 44, height: 44 }}>
+          <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 2 }}>
+            <Box sx={{ width: 48, height: 48, borderRadius: '14px', bgcolor: sun, color: moss, display: 'grid', placeItems: 'center' }}>
               {IconMap[tip.icon]}
-            </Avatar>
-            <Typography component="h1" sx={{ color: C.onImage, fontWeight: 700, letterSpacing: '-0.015em', lineHeight: 1.2, fontSize: { xs: '1.6rem', md: '2.1rem' } }}>
+            </Box>
+            <Typography component="h1" sx={{ color: '#fff', fontWeight: 800, letterSpacing: '-0.015em', lineHeight: 1.15, fontSize: { xs: '1.8rem', md: '2.4rem' } }}>
               {tip.title}
             </Typography>
-          </Box>
-          <Typography sx={{ maxWidth: 720, color: C.onImageSoft, fontSize: { xs: '0.92rem', md: '1rem' }, lineHeight: 1.7 }}>
+          </Stack>
+          <Typography sx={{ maxWidth: 720, color: 'rgba(255,255,255,0.85)', fontSize: { xs: '0.95rem', md: '1.05rem' }, lineHeight: 1.7, fontWeight: 500 }}>
             {tip.longDesc}
           </Typography>
         </Box>
       </Box>
 
-      {/* Section header */}
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 3 }}>
+      {/* Section Header */}
+      <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={2} sx={{ mb: 4 }}>
         <Box>
-          <Typography component="h2" sx={{ fontSize: { xs: '1.3rem', md: '1.5rem' }, fontWeight: 700, color: C.ink, letterSpacing: '-0.01em', lineHeight: 1.25 }}>
+          <Typography component="h2" sx={{ fontSize: { xs: '1.3rem', md: '1.6rem' }, fontWeight: 800, color: 'text.primary', letterSpacing: '-0.5px' }}>
             50+ Plant Profiles
           </Typography>
-          <Typography sx={{ mt: 0.5, fontSize: '0.9rem', color: C.text }}>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500 }}>
             Care guidance for each plant in this category.
           </Typography>
         </Box>
         <Chip
           label={`${tip.plants.length} plants`}
           size="small"
-          sx={{ fontWeight: 600, fontSize: '0.78rem', bgcolor: C.tint, color: C.primary, border: `1px solid ${C.border}` }}
+          sx={{ 
+            fontWeight: 700, 
+            fontSize: '0.8rem', 
+            bgcolor: alpha(theme.palette.primary.main, 0.1), 
+            color: 'primary.main', 
+            borderRadius: '8px',
+            px: 1
+          }}
         />
-      </Box>
+      </Stack>
 
-      {/* Plant grid: responsive, equal-height cards */}
+      {/* Plant Grid */}
       <Box sx={{
         display: 'grid',
         gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' },
-        gap: 2.5,
+        gap: 3,
         alignItems: 'stretch',
       }}>
         {tip.plants.map((plant, index) => (
@@ -113,23 +141,43 @@ export default function TipDetails() {
             key={index}
             elevation={0}
             sx={{
-              display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden',
-              borderRadius: RADIUS, border: `1px solid ${C.border}`, bgcolor: C.surface, boxShadow: SHADOW,
-              transition: 'transform .2s ease, box-shadow .2s ease, border-color .2s ease',
-              '&:hover': { transform: 'translateY(-3px)', boxShadow: SHADOW_HOVER, borderColor: '#CBD5CF' },
+              display: 'flex', 
+              flexDirection: 'column', 
+              height: '100%', 
+              overflow: 'hidden',
+              borderRadius: '24px', 
+              border: '1px solid', 
+              borderColor: 'divider', 
+              bgcolor: 'background.paper',
+              transition: 'transform .25s ease, box-shadow .25s ease, border-color .25s ease',
+              '&:hover': { 
+                transform: 'translateY(-4px)', 
+                boxShadow: '0 14px 28px rgba(18,36,28,0.10)', 
+                borderColor: 'primary.light',
+                '& .plant-thumb': { transform: 'scale(1.05)' }
+              },
             }}
           >
-            <CardMedia
-              component="img"
-              image={plant.image}
-              alt={plant.name}
-              sx={{ height: 168, objectFit: 'cover', bgcolor: C.tint }}
-            />
-            <CardContent sx={{ p: 2.25, flex: 1, '&:last-child': { pb: 2.25 } }}>
-              <Typography sx={{ fontSize: '1rem', fontWeight: 600, color: C.ink, mb: 0.75 }}>
+            <Box sx={{ overflow: 'hidden', height: 180 }}>
+              <CardMedia
+                component="img"
+                image={plant.image}
+                alt={plant.name}
+                className="plant-thumb"
+                sx={{ 
+                  height: '100%', 
+                  width: '100%',
+                  objectFit: 'cover', 
+                  bgcolor: 'action.hover',
+                  transition: 'transform 0.4s ease'
+                }}
+              />
+            </Box>
+            <CardContent sx={{ p: 2.5, flex: 1, display: 'flex', flexDirection: 'column', '&:last-child': { pb: 2.5 } }}>
+              <Typography sx={{ fontSize: '1.05rem', fontWeight: 700, color: 'text.primary', mb: 1 }}>
                 {plant.name}
               </Typography>
-              <Typography sx={{ fontSize: '0.85rem', color: C.text, lineHeight: 1.65 }}>
+              <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.65, fontWeight: 500 }}>
                 {plant.rule}
               </Typography>
             </CardContent>

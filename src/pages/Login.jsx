@@ -1,28 +1,45 @@
 import { useState } from 'react';
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { useNavigate, useLocation, Link as RouterLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../components/layout/AuthLayout';
-import { 
-  Box, Typography, TextField, Button, Link, Alert, InputAdornment, IconButton 
+import {
+  Box,
+  Typography,
+  TextField,
+  Button,
+  Link,
+  Alert,
+  InputAdornment,
+  IconButton,
 } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 
 export default function Login() {
-  const [email, setEmail] = useState('');
+  const location = useLocation();
+  const [email, setEmail] = useState(location.state?.email || '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [success] = useState(
+    location.state?.registered
+      ? 'Account created successfully! Please sign in.'
+      : ''
+  );
+  const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
     try {
-      login(email, password);
+      await login(email, password);
       navigate('/');
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Login failed. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -35,7 +52,17 @@ export default function Login() {
         Sign in to continue caring for your plants.
       </Typography>
 
-      {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+      {success && (
+        <Alert severity="success" sx={{ mb: 3 }}>
+          {success}
+        </Alert>
+      )}
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 3 }}>
+          {error}
+        </Alert>
+      )}
 
       <form onSubmit={handleSubmit}>
         <TextField
@@ -47,7 +74,7 @@ export default function Login() {
           onChange={(e) => setEmail(e.target.value)}
           sx={{ mb: 2 }}
         />
-        
+
         <TextField
           label="Password"
           type={showPassword ? 'text' : 'password'}
@@ -59,7 +86,10 @@ export default function Login() {
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
+                <IconButton
+                  onClick={() => setShowPassword(!showPassword)}
+                  edge="end"
+                >
                   {showPassword ? <VisibilityOff /> : <Visibility />}
                 </IconButton>
               </InputAdornment>
@@ -67,22 +97,28 @@ export default function Login() {
           }}
         />
 
-        <Button 
-          type="submit" 
-          variant="contained" 
-          color="primary" 
-          fullWidth 
+        <Button
+          type="submit"
+          variant="contained"
+          color="primary"
+          fullWidth
           size="large"
+          disabled={loading}
           sx={{ mb: 2, py: 1.5, fontWeight: 'bold', borderRadius: 2 }}
         >
-          Sign In
+          {loading ? 'Signing in...' : 'Sign In'}
         </Button>
       </form>
 
       <Box sx={{ textAlign: 'center', mt: 2 }}>
         <Typography variant="body2" color="text.secondary">
           Don't have an account?{' '}
-          <Link component={RouterLink} to="/register" fontWeight="bold" underline="hover">
+          <Link
+            component={RouterLink}
+            to="/register"
+            fontWeight="bold"
+            underline="hover"
+          >
             Register here
           </Link>
         </Typography>
